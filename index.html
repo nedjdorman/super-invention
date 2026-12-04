@@ -67,7 +67,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .card h3{margin:0;font-size:21px;line-height:1.1}
 .card small{color:#6b6490;font-size:15px}
 .st{display:flex;gap:3px}.st svg{width:22px;height:22px}
-.play{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
+.play{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px}
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .top h2{margin:0;font-size:26px;flex:1;line-height:1.1}
 .pill{min-height:44px;padding:0 18px;border-radius:999px;background:#fff2;font-weight:600;font-size:18px}
@@ -94,7 +94,18 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .big.yay{animation:spin .7s}
 @keyframes spin{to{transform:rotate(360deg) scale(1.1)}}
 .dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:#fff3}.dots i.y{background:#ffd21f}
-.msg{min-height:1.4em;margin:0;color:var(--soft);font-size:19px}
+.msg{min-height:1.4em;margin:0;color:var(--soft);font-size:19px;text-align:center}
+.mic{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;background:#0003;font-weight:600;font-size:17px}
+.mic i{width:14px;height:14px;border-radius:50%;background:#8a84b8;flex:none}
+.mic.live i{background:#2ecc55;box-shadow:0 0 0 4px #2ecc5544}
+.mic b{width:46px;height:8px;border-radius:9px;background:#fff2;overflow:hidden;display:none}.mic.live b{display:block}
+.mic u{display:block;height:100%;width:0;background:#2ecc55;border-radius:9px}
+.lock .wk,.lock .bk{cursor:default}
+.hello .box{width:min(520px,100%)}
+.hello p{margin:0;font-size:18px;color:#4a4370}
+.mc{display:flex;justify-content:center}.mc svg{width:min(100%,320px);height:auto}
+.go{min-height:64px!important;font-size:24px!important;padding:0 32px!important}
+.lnk{background:none;color:#6b6490;text-decoration:underline;min-height:44px;font-size:16px}
 /* overlays */
 .ov{position:fixed;inset:0;background:#120d3dcc;display:grid;place-items:center;z-index:5;padding:16px}
 .ov[hidden]{display:none}
@@ -108,7 +119,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .note{font-size:15px;color:#6b6490;text-align:left;margin:0}
 .cf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s linear forwards;z-index:6;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@media(max-width:700px){h1{font-size:22px}nav button{padding:0 12px;font-size:16px}header{gap:8px}.staff{display:none}}
+@media(max-width:700px){.mic span{display:none}h1{font-size:22px}nav button{padding:0 12px;font-size:16px}header{gap:8px}.staff{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -120,6 +131,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
     <button id="m-songs" data-m="songs">Songs</button>
     <button id="m-find" data-m="find">Find the note</button>
   </nav>
+  <button class="mic" id="micbtn" aria-label="Microphone"><i></i><span id="micl">Not listening</span><b><u id="lvl"></u></b></button>
   <div class="tot" title="Stars earned"><span id="star0"></span><span id="tot">0</span></div>
   <button class="gear" id="gear" aria-label="Grown-up settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
 </header>
@@ -132,15 +144,27 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
   <div class="btns"><button class="pill" id="again">Play again</button><button class="pill w" id="more">More songs</button></div>
 </div></div>
 
+<div class="ov hello" id="hello"><div class="box">
+  <div class="mc"><svg viewBox="0 0 320 120" aria-label="Middle C on a piano"><rect x="0" y="0" width="320" height="120" rx="14" fill="#d8342c"/><g id="hk"></g></svg></div>
+  <h2>Sit at the piano</h2>
+  <p>Little Keys listens to your piano and lights up every note you play. Put the iPad on the music stand.</p>
+  <p><b>Find Cat (middle C):</b> the white key just left of the two black keys, near the middle of the piano.</p>
+  <button class="pill w go" id="go">Start listening</button>
+  <p class="note" id="hmsg"></p>
+  <button class="lnk" id="nomic">Use the screen keys instead</button>
+</div></div>
+
 <div class="ov" id="set" hidden><div class="box">
   <h2>For grown-ups</h2>
   <label class="opt">Letters on keys <input type="checkbox" id="o-letters"></label>
   <label class="opt">Animal friends on keys <input type="checkbox" id="o-animals"></label>
   <label class="opt">Spoken cheers <input type="checkbox" id="o-voice"></label>
   <label class="opt">Music staff in songs <input type="checkbox" id="o-staff"></label>
-  <label class="opt">Listen to a real piano <input type="checkbox" id="o-mic"></label>
-  <p class="note" id="micmsg">Uses the microphone so your child can play on a real piano or keyboard. Start from middle C. Tip: coloured dot stickers on the real keys (red C, orange D, yellow E…) make the jump easy.</p>
-  <p class="note">No sound? Check the iPad's silent switch and volume.</p>
+  <label class="opt">Listen to the real piano <input type="checkbox" id="o-mic"></label>
+  <label class="opt">Mic sensitivity <input type="range" id="o-sens" min="1" max="3" step="1" style="width:140px;accent-color:#d8342c"></label>
+  <label class="opt">Screen keys can be tapped <input type="checkbox" id="o-tap"></label>
+  <p class="note" id="micmsg">Little Keys hears notes from any octave. If notes are missed, raise the sensitivity; if it hears notes nobody played, lower it. Tip: coloured dot stickers on the real keys (red C, orange D, yellow E…) make the screen and the piano match.</p>
+  <p class="note">No sound from the iPad? Check the silent switch and volume. The iPad stops listening while it is talking or playing a demo, so it never hears itself.</p>
   <div class="btns"><button class="pill" id="reset">Reset stars</button><button class="pill w" id="close">Done</button></div>
 </div></div>
 
@@ -181,24 +205,26 @@ const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.
 const stars=(n,of=3)=>Array.from({length:of},(_,i)=>star(i<n)).join('');
 
 /* state */
-const DEF={mode:'play',song:null,idx:0,miss:0,lvl:3,find:{t:-1,n:0,wrong:0},best:{},total:0,o:{letters:true,animals:true,voice:true,staff:true,mic:false}};
+const DEF={mode:'play',song:null,idx:0,miss:0,lvl:3,find:{t:-1,n:0,wrong:0},best:{},total:0,o:{letters:true,animals:true,voice:true,staff:true,mic:true,tap:false,sens:2}};
 let S;
 function load(saved){
   let st={};try{st=JSON.parse(localStorage.getItem('littlekeys')||'{}')}catch(e){}
-  S={...DEF,...st,...saved,o:{...DEF.o,...st.o,...(saved&&saved.o)},find:{...DEF.find}};S.o.mic=false;
+  S={...DEF,...st,...saved,o:{...DEF.o,...st.o,...(saved&&saved.o)},find:{...DEF.find}};
 }
-function save(){try{localStorage.setItem('littlekeys',JSON.stringify({best:S.best,total:S.total,o:S.o,lvl:S.lvl}))}catch(e){}}
+function save(){try{localStorage.setItem('littlekeys',JSON.stringify({best:S.best,total:S.total,o:{...S.o,mic:true},lvl:S.lvl}))}catch(e){}}
 const $=id=>document.getElementById(id);
 
 /* audio */
 let AC,M;
 function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const comp=AC.createDynamicsCompressor();M=AC.createGain();M.gain.value=.8;M.connect(comp).connect(AC.destination)}if(AC.state!=='running')AC.resume();return AC}
+let quiet=0;const hush=ms=>{quiet=Math.max(quiet,performance.now()+ms)};
 function tone(f,dur=1.5){
+  hush(Math.min(dur,1.1)*1000+200);
   try{const a=ac(),t=a.currentTime,g=a.createGain();
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.008);g.gain.exponentialRampToValueAtTime(.12,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(M);
   [[1,'triangle',1],[2,'sine',.3],[3,'sine',.1],[4,'sine',.05]].forEach(([m,ty,v])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+dur+.05)});}catch(e){}
 }
-function say(t){if(!S.o.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!S.o.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1.25;hush(900+t.length*90);u.onend=()=>{quiet=performance.now()+250};speechSynthesis.speak(u)}catch(e){}}
 
 /* keyboard */
 const keys=$('keys'),blk=$('blk');
@@ -207,11 +233,14 @@ blk.innerHTML=BLACK.map((b,j)=>`<button class="bk" data-b="${j}" style="left:${(
 function flash(el){el.classList.add('on');setTimeout(()=>el.classList.remove('on'),180)}
 function down(e){
   const w=e.target.closest('.wk,.bk');if(!w)return;e.preventDefault();
+  if(!canTap()){tell('Play it on your piano!');return}
   if(w.dataset.b){tone(BLACK[w.dataset.b].f);flash(w);return}
   press(+w.dataset.i,false);
 }
 $('kb').addEventListener('pointerdown',down);
-function applyOpts(){keys.classList.toggle('hide-l',!S.o.letters);keys.classList.toggle('hide-a',!S.o.animals)}
+const canTap=()=>S.o.tap||!mic;
+function tell(t){const m=$('msg');if(m)m.textContent=t}
+function applyOpts(){$('kb').classList.toggle('lock',!canTap());keys.classList.toggle('hide-l',!S.o.letters);keys.classList.toggle('hide-a',!S.o.animals)}
 function target(){
   if(S.mode==='songs'&&S.song!=null&&!demo)return song().n[S.idx]?.k??-1;
   if(S.mode==='find'&&S.find.wrong>0)return S.find.t;
@@ -226,9 +255,9 @@ function press(i,mic){
   if(demo){demo=0;view()}
   if(S.mode==='play')return floatUp(i);
   if(S.mode==='songs'&&S.song!=null){
-    const s=song(),want=s.n[S.idx].k;
-    if(i===want||(mic&&i%7===want%7)){S.idx++;if(S.idx>=s.n.length)return finish();view()}
-    else{S.miss++;nope(want)}
+    const s=song();if(S.idx>=s.n.length)return;const want=s.n[S.idx].k;
+    if(i%7===want%7){S.idx++;if(S.idx>=s.n.length)return finish();view()}
+    else{S.miss++;nope(want);tell('That was '+NOTES[i].a+'. Find '+NOTES[want].a+'!')}
     return;
   }
   if(S.mode==='find'){
@@ -252,7 +281,7 @@ let demo=0;
 function setMode(m){S.mode=m;S.song=null;demo=0;S.find={t:-1,n:0,wrong:0};document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));view();if(m==='find')nextFind()}
 function view(){
   const v=$('view');
-  if(S.mode==='play'){v.innerHTML=`<div class="free"><h2 id="lastn">Tap a key to meet a friend!</h2><p>Cat, Dog, Elephant, Frog, Giraffe, Ant, Bear… then Cat again.</p></div>`}
+  if(S.mode==='play'){v.innerHTML=`<div class="free"><h2 id="lastn">Play any white key to meet a friend!</h2><p>Cat, Dog, Elephant, Frog, Giraffe, Ant, Bear… then Cat again.</p><p class="msg" id="msg"></p></div>`}
   else if(S.mode==='songs'&&S.song==null){
     v.innerHTML=`<div class="list">${SONGS.map(s=>`<button class="card" data-s="${s.id}"><div class="row">${s.n.slice(0,6).map(x=>`<span class="f">${face(x.k)}</span>`).join('')}</div><h3>${s.t}</h3><small>${s.u} note friends · ${s.n.length} notes</small><div class="st">${stars(S.best[s.id]||0)}</div></button>`).join('')}</div>`;
   }
@@ -260,7 +289,7 @@ function view(){
     const s=song(),a=Math.max(0,S.idx-2),seg=s.n.slice(a,S.idx+6);
     v.innerHTML=`<div class="play"><div class="top"><button class="pill" id="back">‹ Songs</button><h2>${s.t}</h2><button class="pill w" id="listen">${demo?'■ Stop':'▶ Listen'}</button></div>
     <div class="mid"><div class="road">${seg.map((x,j)=>{const g=a+j;return`<div class="rn ${g<S.idx?'done':g===S.idx?'now':''}" id="r${g}"><div class="f">${face(x.k)}</div><span>${x.l}</span></div>`}).join('')}</div>${S.o.staff?`<div class="staff">${staff(s.n[S.idx]?.k??0)}</div>`:''}</div>
-    <div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
+    <p class="msg" id="msg">${S.idx<s.n.length?`Play <b style="color:${NOTES[s.n[S.idx].k].c}">${NOTES[s.n[S.idx].k].a}</b> on your piano`:'You did it!'}</p><div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
   }
   else if(S.mode==='find'){
     v.innerHTML=`<div class="find"><div class="chips">${[[3,'Cat Dog Elephant'],[5,'+ Frog Giraffe'],[7,'All friends']].map(([n,l])=>`<button data-l="${n}" aria-pressed="${S.lvl===n}">${l}</button>`).join('')}</div>
@@ -309,44 +338,65 @@ $('view').addEventListener('click',e=>{
 });
 $('again').onclick=()=>{$('win').hidden=true;if(S.mode==='songs'){S.idx=0;S.miss=0;view()}else{view();nextFind()}};
 $('more').onclick=()=>{$('win').hidden=true;if(S.mode==='songs'){S.song=null;view()}else{view();nextFind()}};
-const opts=['letters','animals','voice','staff','mic'];
-$('gear').onclick=()=>{opts.forEach(o=>$('o-'+o).checked=S.o[o]);$('reset').textContent='Reset stars';$('set').hidden=false};
+const opts=['letters','animals','voice','staff','mic','tap'];
+$('gear').onclick=()=>{opts.forEach(o=>$('o-'+o).checked=o==='mic'?!!mic:S.o[o]);$('o-sens').value=S.o.sens;$('reset').textContent='Reset stars';$('set').hidden=false};
 $('close').onclick=()=>{$('set').hidden=true;view()};
-opts.forEach(o=>$('o-'+o).onchange=e=>{S.o[o]=e.target.checked;if(o==='mic')e.target.checked?startMic():stopMic();save();applyOpts()});
+opts.forEach(o=>$('o-'+o).onchange=e=>{S.o[o]=e.target.checked;if(o==='mic'){S.o.mic=true;e.target.checked?startMic():stopMic()}save();applyOpts()});
+$('o-sens').oninput=e=>{S.o.sens=+e.target.value;save()};
+$('micbtn').onclick=()=>{ac();mic?stopMic():startMic()};
+$('go').onclick=()=>{ac();startMic()};
+$('nomic').onclick=()=>{ac();S.o.tap=true;save();applyOpts();$('hello').hidden=true};
+document.addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running')AC.resume()},true);
 $('reset').onclick=e=>{if(e.target.textContent==='Reset stars'){e.target.textContent='Tap again to reset';return}S.best={};S.total=0;save();updTot();e.target.textContent='Stars reset'};
 
-/* microphone: listen to a real piano */
+/* microphone: listen to the real piano */
 let mic=null;
-function pitch(b,sr){
-  const n=b.length;let r=0;for(let i=0;i<n;i++)r+=b[i]*b[i];r=Math.sqrt(r/n);if(r<.012)return[-1,r];
-  let a=0,z=n-1;for(let i=0;i<n/2;i++)if(Math.abs(b[i])<.2){a=i;break}for(let i=1;i<n/2;i++)if(Math.abs(b[n-i])<.2){z=n-i;break}
-  const x=b.slice(a,z),m=x.length,c=new Float32Array(m);for(let i=0;i<m;i++)for(let j=0;j<m-i;j++)c[i]+=x[j]*x[j+i];
+const GATE=[0,.03,.015,.007];
+function pitch(b,sr,gate){
+  const n=b.length;let r=0;for(let i=0;i<n;i++)r+=b[i]*b[i];r=Math.sqrt(r/n);if(r<gate)return[-1,r,0];
+  let a=0,z=n-1;const th=.2*Math.max(...b.map(Math.abs));for(let i=0;i<n/2;i++)if(Math.abs(b[i])<th){a=i;break}for(let i=1;i<n/2;i++)if(Math.abs(b[n-i])<th){z=n-i;break}
+  const x=b.slice(a,z),m=x.length,c=new Float32Array(m);for(let i=0;i<m;i++){let q=0;for(let j=0;j<m-i;j++)q+=x[j]*x[j+i];c[i]=q}
   let d=0;while(d<m-1&&c[d]>c[d+1])d++;let mx=-1,p=-1;for(let i=d;i<m;i++)if(c[i]>mx){mx=c[i];p=i}
-  let T=p;const y1=c[T-1],y2=c[T],y3=c[T+1],A=(y1+y3-2*y2)/2,B=(y3-y1)/2;if(A)T-=B/(2*A);return[sr/T,r];
+  if(p<1||p>=m-1)return[-1,r,0];
+  let T=p;const y1=c[T-1],y2=c[T],y3=c[T+1],A=(y1+y3-2*y2)/2,B=(y3-y1)/2;if(A)T-=B/(2*A);
+  return[sr/T,r,c[p]/(c[0]*(m-p)/m)];
 }
 const PC={0:0,2:1,4:2,5:3,7:4,9:5,11:6};
+function noteOf(f){if(!(f>60&&f<2100))return null;const md=Math.round(69+12*Math.log2(f/440)),pc=((md%12)+12)%12;return pc in PC?(PC[pc]===0&&md>=72?7:PC[pc]):-2}
+function micUI(t){$('micbtn').classList.toggle('live',!!mic);$('micl').textContent=t||(mic?'Listening':'Not listening');applyOpts()}
 async function startMic(){
-  const msg=$('micmsg');
+  const hm=$('hmsg'),msg=$('micmsg');
   try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const a=ac(),an=a.createAnalyser();an.fftSize=2048;a.createMediaStreamSource(s).connect(an);
-    mic={s,an,buf:new Float32Array(2048),last:-1,run:0,held:false,pr:0,tick:0};msg.textContent='Listening! Play a note on your piano.';loop();
-  }catch(e){S.o.mic=false;$('o-mic').checked=false;msg.textContent='The microphone isn’t available here. It works when Little Keys is opened as its own web page (for example from GitHub Pages) in Safari.'}
+    mic={s,an,buf:new Float32Array(2048),last:-1,run:0,held:false,pr:0,tick:0};
+    $('hello').hidden=true;micUI();loop();say('I’m listening! Play a note on your piano.');
+  }catch(e){
+    const t=e&&e.name==='NotAllowedError'?'The microphone was blocked. On the iPad: Settings › Apps › Safari › Microphone › Allow, then reload this page.':'The microphone isn’t available on this page. Open Little Keys from its own web address in Safari (not inside the Claude app).';
+    hm.textContent=t;msg.textContent=t;$('o-mic').checked=false;micUI();
+  }
 }
-function stopMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null}}
+function stopMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null}micUI()}
 function loop(){
   if(!mic)return;requestAnimationFrame(loop);if(++mic.tick%2)return;
-  mic.an.getFloatTimeDomainData(mic.buf);const[f,r]=pitch(mic.buf,AC.sampleRate);
-  let i=-1;if(f>60&&f<2000){const md=Math.round(69+12*Math.log2(f/440)),pc=((md%12)+12)%12;if(pc in PC)i=PC[pc]===0&&md>=72?7:PC[pc]}
-  if(r>mic.pr*1.8+.01)mic.held=false;mic.pr=r;
-  if(i<0){mic.run=0;mic.held=false;mic.last=-1;return}
+  mic.an.getFloatTimeDomainData(mic.buf);
+  const[f,r,clar]=pitch(mic.buf,AC.sampleRate,GATE[S.o.sens]);
+  $('lvl').style.width=Math.min(100,r*700)+'%';
+  if(performance.now()<quiet||demo||!$('win').hidden){mic.run=0;mic.held=true;mic.pr=r;return}
+  const onset=r>mic.pr*1.6+GATE[S.o.sens];mic.pr=r;if(onset)mic.held=false;
+  const i=clar>.55?noteOf(f):null;
+  if(i===null){mic.run=0;mic.last=null;if(r<GATE[S.o.sens])mic.held=false;return}
   mic.run=i===mic.last?mic.run+1:1;mic.last=i;
-  if(mic.run>=3&&!mic.held){mic.held=true;press(i,true)}
+  if(mic.run>=2&&!mic.held){mic.held=true;
+    if(i===-2){micUI('Heard a black key');tell('That’s a black key. Try a white one!');return}
+    micUI('Heard '+NOTES[i].n);press(i,true)}
 }
 
 /* boot */
 function start(saved){
-  load(saved||{});applyOpts();updTot();$('star0').innerHTML=star(true).replace('<svg','<svg width="26" height="26"');
+  load(saved||{});micUI();
+  $('hk').innerHTML=Array.from({length:14},(_,j)=>`<rect x="${12+j*21.1}" y="12" width="19" height="96" rx="3" fill="${j===7?'#ff3b3b':'#fff'}"/>`).join('')+[1,2,4,5,6,8,9,11,12,13].map(j=>`<rect x="${12+j*21.1-6}" y="12" width="12" height="58" rx="2" fill="#1a1240"/>`).join('')+`<text x="${12+7*21.1+9.5}" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">C</text>`;updTot();$('star0').innerHTML=star(true).replace('<svg','<svg width="26" height="26"');
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   view();if(S.mode==='find')nextFind();
 }

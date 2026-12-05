@@ -206,6 +206,7 @@ nav button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--
   <label class="opt">Listen to the real piano <input type="checkbox" id="o-mic"></label>
   <label class="opt">Mic sensitivity <input type="range" id="o-sens" min="1" max="3" step="1" style="width:140px;accent-color:#d8342c"></label>
   <label class="opt">Screen keys can be tapped <input type="checkbox" id="o-tap"></label>
+  <p class="err" id="diag" style="background:#f3eef7;color:#3b1d2a;font-weight:500">Microphone check: start listening to see what the iPad hears.</p>
   <p class="note" id="micmsg">Little Keys hears notes from any octave. If notes are missed, raise the sensitivity; if it hears notes nobody played, lower it. The colours match the stickers on your keyboard: red C, orange D, yellow E, green F, blue G, navy A, pink B.</p>
   <p class="note">No sound? Check the silent switch and volume. The iPad stops listening while it is talking or playing a demo, so it never hears itself.</p>
   <div class="btns"><button class="pill" id="reset">Reset stars</button><button class="pill w" id="close">Done</button></div>
@@ -410,14 +411,14 @@ $('close').onclick=()=>{$('set').hidden=true;view()};
 opts.forEach(o=>$('o-'+o).onchange=e=>{S.o[o]=e.target.checked;if(o==='mic'){S.o.mic=true;e.target.checked?startMic():stopMic()}save();applyOpts()});
 $('o-sens').oninput=e=>{S.o.sens=+e.target.value;save()};
 $('micbtn').onclick=()=>{ac();mic?stopMic():startMic()};
-$('go').onclick=()=>{ac();say('Hello! Let’s play the piano.');startMic()};
+$('go').onclick=()=>{if(mic){if(!AC)graph();ac();AC.resume().catch(()=>{});mic.t0=performance.now();mic.peak=0;$('hello').hidden=true;$('go').textContent='Start listening';return}ac();say('Hello! Let’s play the piano.');startMic()};
 $('nomic').onclick=()=>{ac();S.o.tap=true;save();applyOpts();$('hello').hidden=true};
 document.addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running')AC.resume()},true);
 $('reset').onclick=e=>{if(e.target.textContent==='Reset stars'){e.target.textContent='Tap again to reset';return}S.best={};S.total=0;save();updTot();e.target.textContent='Stars reset'};
 
 /* microphone: listen to the real piano */
 let mic=null;
-const GATE=[0,.03,.015,.007];
+const GATE=[0,.02,.008,.003];
 function pitch(b,sr,gate){
   const n=b.length;let r=0;for(let i=0;i<n;i++)r+=b[i]*b[i];r=Math.sqrt(r/n);if(r<gate)return[-1,r,0];
   let a=0,z=n-1;const th=.2*Math.max(...b.map(Math.abs));for(let i=0;i<n/2;i++)if(Math.abs(b[i])<th){a=i;break}for(let i=1;i<n/2;i++)if(Math.abs(b[n-i])<th){z=n-i;break}
@@ -435,9 +436,11 @@ async function startMic(){
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const a=ac(),an=a.createAnalyser();an.fftSize=2048;a.createMediaStreamSource(s).connect(an);
-    mic={s,an,buf:new Float32Array(2048),last:-1,run:0,held:false,pr:0,tick:0};
-    s.getAudioTracks()[0].onended=lost;$('hello').hidden=true;micUI();loop();wake();
+    mic={s,an:null,buf:new Float32Array(2048),last:-1,run:0,held:false,pr:0,tick:0,t0:performance.now(),peak:0,f:0,r:0};
+    graph();s.getAudioTracks()[0].onended=lost;
+    try{await AC.resume()}catch(x){}
+    if(AC.state!=='running')needTap('One more tap to switch the sound on.');else $('hello').hidden=true;
+    micUI();loop();wake();
   }catch(e){
     let framed=false;try{framed=window.self!==window.top}catch(x){framed=true}
     const t=framed?'The microphone can’t be used while Little Keys is shown inside another page (like claude.ai). Open Little Keys from its own web address in Safari instead.'
@@ -451,15 +454,22 @@ async function startMic(){
 let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 function lost(){if(!mic)return;mic=null;micUI();$('hmsg').textContent='Listening stopped. Tap Start listening to carry on.';$('hmsg').hidden=false;$('hello').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!mic)return;if(mic.s.getAudioTracks()[0].readyState==='ended')lost();else{wake();if(AC.state!=='running')AC.resume()}});
+function graph(){const a=ac(),an=a.createAnalyser(),z=a.createGain();an.fftSize=2048;z.gain.value=0;a.createMediaStreamSource(mic.s).connect(an);an.connect(z).connect(a.destination);mic.an=an;mic.t0=performance.now();mic.peak=0}
+function needTap(t){$('hmsg').textContent=t;$('hmsg').hidden=false;$('go').textContent='Tap to start';$('hello').hidden=false}
 function stopMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null}micUI()}
 function loop(){
   if(!mic)return;requestAnimationFrame(loop);if(++mic.tick%2)return;
+  if(!AC||!mic.an)return;
+  if(AC.state!=='running'){if($('hello').hidden)needTap('The sound switched off. Tap to start listening again.');return}
   mic.an.getFloatTimeDomainData(mic.buf);
-  const[f,r,clar]=pitch(mic.buf,AC.sampleRate,GATE[S.o.sens]);
-  $('lvl').style.width=Math.min(100,r*700)+'%';
+  let pk=0;for(let q=0;q<mic.buf.length;q+=8)pk=Math.max(pk,Math.abs(mic.buf[q]));mic.peak=Math.max(mic.peak,pk);
+  if(mic.peak===0&&performance.now()-mic.t0>2500){try{AC.close()}catch(x){}AC=null;mic.an=null;needTap('Almost ready! Tap once more so the iPad can hear the piano.');return}
+  const[f,r,clar]=pitch(mic.buf,AC.sampleRate,GATE[S.o.sens]);mic.f=f;mic.r=r;mic.c=clar;
+  $('lvl').style.width=Math.min(100,r*1500)+'%';
+  if(!$('set').hidden&&mic.tick%20===0){const n=f>0?noteOf(f):null;$('diag').textContent=`Sound level ${r.toFixed(3)} (needs ${GATE[S.o.sens]}) · pitch ${f>0?Math.round(f)+' Hz':'none'}${n>=0&&n!==null?' = '+NOTES[n].n:''} · clarity ${(clar||0).toFixed(2)} · audio ${AC.state} ${AC.sampleRate} Hz`}
   if(performance.now()<quiet||demo||!$('win').hidden){mic.run=0;mic.held=true;mic.pr=r;return}
   const onset=r>mic.pr*1.6+GATE[S.o.sens];mic.pr=r;if(onset)mic.held=false;
-  const i=clar>.55?noteOf(f):null;
+  const i=clar>.45?noteOf(f):null;
   if(i===null){mic.run=0;mic.last=null;if(r<GATE[S.o.sens])mic.held=false;return}
   mic.run=i===mic.last?mic.run+1:1;mic.last=i;
   if(mic.run>=2&&!mic.held){mic.held=true;

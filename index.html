@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Little Keys">
-<meta name="theme-color" content="#1d1655">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#fde3de">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
 <title>Little Keys</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,7 +17,7 @@
 /* VOICE occasion: a bright, gentle toy for a four-year-old
    IDEA a red wooden toy piano on a little night-time stage, each note a coloured animal friend
    PICTURE the keyboard itself, huge, with animal stickers; above it the stage where friends walk by
-   COLOUR deep violet stage, toy-red piano body, white keys, seven rainbow note colours
+   COLOUR blush stage and a pink piano body like the family keyboard; note colours match its key stickers
    TYPE Fredoka for everything, chunky and round
    LAYOUT one screen: slim top bar, stage fills the middle, keyboard owns the bottom 40% */
 :root{color-scheme:dark;--bg:#1d1655;--bg2:#2b2280;--ink:#fff;--soft:#c9c2ff;--red:#d8342c;--red2:#a8241e;--kb:clamp(170px,40vh,340px);--dk:#1a1240}
@@ -42,7 +42,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 #kw{position:relative;height:100%}
 #keys{position:relative;display:flex;gap:clamp(2px,.45vw,5px);height:100%}
 .wk{flex:1;position:relative;background:linear-gradient(#fff 60%,#efeae2);border-radius:6px 6px 16px 16px;box-shadow:inset 0 -10px 0 #dcd5ca,0 4px 0 #7a1712;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:clamp(8px,1.6vh,16px);gap:4px;transition:transform .06s}
-.wk.midc::after{content:"";position:absolute;top:8px;left:50%;translate:-50% 0;width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 3px #ff3b3b33}
+.wk.midc::after{content:"";position:absolute;top:8px;left:50%;translate:-50% 0;width:9px;height:9px;border-radius:50%;background:#e5321f;box-shadow:0 0 0 3px #e5321f33}
 .wk.on{transform:translateY(4px);box-shadow:inset 0 -4px 0 #dcd5ca,0 0 0 #7a1712;background:linear-gradient(#fff 30%,color-mix(in srgb,var(--c) 35%,#fff))}
 .stk{width:min(80%,64px);aspect-ratio:1;transition:transform .15s}
 .wk.on .stk{transform:scale(1.12) rotate(-6deg)}
@@ -126,9 +126,40 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .note{font-size:15px;color:#6b6490;text-align:left;margin:0}
 .cf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s linear forwards;z-index:6;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* home keyboard theme: pink body, sticker colours */
+:root{color-scheme:light;--bg:#fde3de;--ink:#3b1d2a;--soft:#8a5b68;--dk:#3b1d2a;--sh:#ecc6bf}
+body{background:radial-gradient(120% 90% at 50% 0%,#ffffff,#fde3de 75%)}
+button:focus-visible{outline-color:var(--ink)}
+nav{background:#fff;box-shadow:0 2px 0 var(--sh)}
+nav button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tot,.mic,.gear,.pill,.chips button{background:#fff;box-shadow:0 2px 0 var(--sh)}
+.gear svg{stroke:var(--ink)}
+.mic i{background:#cfb3b9}
+.pill.w{background:var(--ink);color:#fff}
+.box .pill{background:#f6e6e3;box-shadow:none}.box .pill.w{background:#d6336c;color:#fff}
+.card{box-shadow:0 5px 0 var(--sh)}.card:active{box-shadow:0 2px 0 var(--sh)}
+.rn.now span{color:var(--ink)}
+.dots i{background:#3b1d2a1a}
+.bar{background:#3b1d2a14}
+.bar i{background:linear-gradient(90deg,#e5321f,#f2711a,#f4a900,#2f8c4e,#1a62d4,#2b3190,#dc3f8d)}
+.staff{box-shadow:0 3px 0 var(--sh)}
+.ov{background:#3b1d2acc}
+#kb{background:linear-gradient(#f4bcb4,#e29a92);box-shadow:inset 0 6px 0 #ffd9d3,0 -6px 30px #b9746c33}
+.wk{box-shadow:inset 0 -10px 0 #e2dad2,0 4px 0 #b9746c}
+.wk.on{box-shadow:inset 0 -4px 0 #e2dad2}
+.stk{width:min(62%,50px)}
+.nm{color:#fff;padding:0 .3em;border-radius:.35em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ks{width:min(80%,48px);height:auto;flex:none}
+.dot{display:flex;align-items:center;justify-content:center;width:min(74%,42px);aspect-ratio:1;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:clamp(13px,1.9vw,20px);line-height:1;box-shadow:0 0 0 2px #fff,0 1px 3px #0004;flex:none}
+.dot sup{font-size:.55em;margin:-.6em 0 0 1px}
+.hide-l .dot,.hide-a .stk,.hide-s .ks{display:none}
+.bk span{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#d9d3e6;font-size:11px;line-height:1.15;font-weight:600}
+@media(max-width:760px),(max-height:560px){.ks{display:none}.bk span{display:none}}
+@media(max-width:600px){.dot sup{display:none}.dot{width:min(82%,30px);font-size:13px}}
+@media(max-height:500px){.dot{width:min(72%,28px);font-size:13px}.dot sup{display:none}}
 @media(max-width:900px){.mic span{display:none}}
 @media(max-width:700px){.mic span{display:none}h1{font-size:22px}nav button{padding:0 12px;font-size:16px}header{gap:8px}.staff{display:none}}
-@media(max-width:600px){:root{--kb:clamp(150px,31vh,250px)}header{gap:6px;padding-bottom:4px}h1{margin-right:auto;font-size:20px}nav button{white-space:nowrap}nav{order:5;width:100%;margin:0;justify-content:space-between}nav button{flex:1;padding:0 4px;font-size:15px}.tot{font-size:17px;padding:0 10px 0 6px}#stage{padding:6px 12px}.top h2{font-size:20px}.pill{padding:0 14px;font-size:16px}.rn span{font-size:14px}.free h2,.find h2{font-size:28px}.free p{font-size:16px}.list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.rn{width:clamp(40px,12vw,62px)}.rn.now{width:clamp(80px,27vw,130px)}.card{padding:12px;min-height:0}.card h3{font-size:18px}.card small{font-size:13px}.card .row{height:26px}.card .row .f{width:26px}#kb{padding-top:10px;border-radius:20px 20px 0 0}.wk{border-radius:4px 4px 10px 10px;box-shadow:inset 0 -6px 0 #dcd5ca,0 3px 0 #7a1712}}
+@media(max-width:600px){:root{--kb:clamp(150px,31vh,250px)}header{gap:6px;padding-bottom:4px}h1{margin-right:auto;font-size:20px}nav button{white-space:nowrap}nav{order:5;width:100%;margin:0;justify-content:space-between}nav button{flex:1;padding:0 4px;font-size:15px}.tot{font-size:17px;padding:0 10px 0 6px}#stage{padding:6px 12px}.top h2{font-size:20px}.pill{padding:0 14px;font-size:16px}.rn span{font-size:14px}.free h2,.find h2{font-size:28px}.free p{font-size:16px}.list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.rn{width:clamp(40px,12vw,62px)}.rn.now{width:clamp(80px,27vw,130px)}.card{padding:12px;min-height:0}.card h3{font-size:18px}.card small{font-size:13px}.card .row{height:26px}.card .row .f{width:26px}#kb{padding-top:10px;border-radius:20px 20px 0 0}.wk{border-radius:4px 4px 10px 10px;box-shadow:inset 0 -6px 0 #dcd5ca,0 3px 0 #b9746c}}
 @media(max-width:360px){h1 .ttl{display:none}.top h2{font-size:18px}}
 @media(max-height:500px){:root{--kb:clamp(120px,38vh,200px)}header{flex-wrap:nowrap;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:2px;gap:8px}h1 .ttl,.mic span{display:none}h1{font-size:20px}nav{margin-inline:auto}nav button{padding:0 14px;font-size:16px}.tot{font-size:17px}nav{padding:3px}nav button,.pill,.chips button,.mic,.tot,.gear{min-height:38px}.gear{width:38px;height:38px}#stage{padding:4px 12px}.top h2{font-size:18px}.rn{width:clamp(34px,5vw,50px)}.rn.now{width:clamp(58px,9vw,84px)}.rn span{font-size:13px}.rn.now span{font-size:18px}.staff{display:none}.msg{font-size:15px;min-height:1.2em}.bar{height:8px}.play{gap:2px}.big{width:clamp(50px,17vh,90px)}.free h2,.find h2{font-size:24px}.find{gap:2px}.free p{font-size:15px;margin-top:4px}.dots i{width:10px;height:10px}#kb{padding-top:8px}.wk{padding-bottom:6px}.stk{width:min(70%,40px)}.ltr{font-size:15px}.box{padding:14px;gap:8px;border-radius:20px}.box h2{font-size:24px}.hello .mc{display:none}.hello p{font-size:15px}.go{min-height:52px!important;font-size:20px!important}.box .st svg{width:44px;height:44px}.opt{min-height:40px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -136,7 +167,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 </head>
 <body>
 <header>
-  <h1><i><b style="background:#ff3b3b"></b><b style="background:#ffd21f"></b><b style="background:#1fa2ff"></b></i><span class="ttl">Little Keys</span></h1>
+  <h1><i><b style="background:#e5321f"></b><b style="background:#f4a900"></b><b style="background:#1a62d4"></b></i><span class="ttl">Little Keys</span></h1>
   <nav aria-label="Modes">
     <button id="m-play" data-m="play">Play</button>
     <button id="m-songs" data-m="songs">Songs</button>
@@ -167,14 +198,15 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 
 <div class="ov" id="set" hidden><div class="box">
   <h2>For grown-ups</h2>
-  <label class="opt">Letters on keys <input type="checkbox" id="o-letters"></label>
+  <label class="opt">Coloured letter stickers on keys <input type="checkbox" id="o-letters"></label>
   <label class="opt">Animal friends on keys <input type="checkbox" id="o-animals"></label>
+  <label class="opt">Little staff on keys (iPad) <input type="checkbox" id="o-kstaff"></label>
   <label class="opt">Spoken cheers <input type="checkbox" id="o-voice"></label>
   <label class="opt">Music staff in songs <input type="checkbox" id="o-staff"></label>
   <label class="opt">Listen to the real piano <input type="checkbox" id="o-mic"></label>
   <label class="opt">Mic sensitivity <input type="range" id="o-sens" min="1" max="3" step="1" style="width:140px;accent-color:#d8342c"></label>
   <label class="opt">Screen keys can be tapped <input type="checkbox" id="o-tap"></label>
-  <p class="note" id="micmsg">Little Keys hears notes from any octave. If notes are missed, raise the sensitivity; if it hears notes nobody played, lower it. Tip: coloured dot stickers on the real keys (red C, orange D, yellow E…) make the screen and the piano match.</p>
+  <p class="note" id="micmsg">Little Keys hears notes from any octave. If notes are missed, raise the sensitivity; if it hears notes nobody played, lower it. The colours match the stickers on your keyboard: red C, orange D, yellow E, green F, blue G, navy A, pink B.</p>
   <p class="note">No sound? Check the silent switch and volume. The iPad stops listening while it is talking or playing a demo, so it never hears itself.</p>
   <div class="btns"><button class="pill" id="reset">Reset stars</button><button class="pill w" id="close">Done</button></div>
 </div></div>
@@ -182,10 +214,10 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 <script>
 {
 const NOTES=[
- {n:'G',a:'Giraffe',c:'#1fa2ff',f:196.00,m:55},{n:'A',a:'Ant',c:'#6b5cff',f:220.00,m:57},{n:'B',a:'Bear',c:'#d94cff',f:246.94,m:59},
- {n:'C',a:'Cat',c:'#ff3b3b',f:261.63,m:60},{n:'D',a:'Dog',c:'#ff8a1f',f:293.66,m:62},{n:'E',a:'Elephant',c:'#ffc800',f:329.63,m:64},
- {n:'F',a:'Frog',c:'#2ecc55',f:349.23,m:65},{n:'G',a:'Giraffe',c:'#1fa2ff',f:392.00,m:67},{n:'A',a:'Ant',c:'#6b5cff',f:440.00,m:69},
- {n:'B',a:'Bear',c:'#d94cff',f:493.88,m:71},{n:'C',a:'Cat',c:'#ff3b3b',f:523.25,m:72}];
+ {n:'G',a:'Giraffe',c:'#1a62d4',f:196.00,m:55},{n:'A',a:'Ant',c:'#2b3190',f:220.00,m:57},{n:'B',a:'Bear',c:'#dc3f8d',f:246.94,m:59},
+ {n:'C',a:'Cat',c:'#e5321f',f:261.63,m:60},{n:'D',a:'Dog',c:'#f2711a',f:293.66,m:62},{n:'E',a:'Elephant',c:'#f4a900',f:329.63,m:64},
+ {n:'F',a:'Frog',c:'#2f8c4e',f:349.23,m:65},{n:'G',a:'Giraffe',c:'#1a62d4',f:392.00,m:67},{n:'A',a:'Ant',c:'#2b3190',f:440.00,m:69},
+ {n:'B',a:'Bear',c:'#dc3f8d',f:493.88,m:71},{n:'C',a:'Cat',c:'#e5321f',f:523.25,m:72}];
 const MID=3,W=NOTES.length;
 const BLACK=[0,1,3,4,6,7,8].map(k=>({after:k,f:NOTES[k].f*Math.pow(2,1/12)}));
 const IDX={G3:0,A3:1,B3:2,C:3,D:4,E:5,F:6,G:7,A:8,B:9,C5:10};
@@ -235,7 +267,7 @@ const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.
 const stars=(n,of=3)=>Array.from({length:of},(_,i)=>star(i<n)).join('');
 
 /* state */
-const DEF={mode:'play',song:null,idx:0,miss:0,lvl:3,find:{t:-1,n:0,wrong:0},best:{},total:0,o:{letters:true,animals:true,voice:true,staff:true,mic:true,tap:false,sens:2}};
+const DEF={mode:'play',song:null,idx:0,miss:0,lvl:3,find:{t:-1,n:0,wrong:0},best:{},total:0,o:{letters:true,animals:true,kstaff:true,voice:true,staff:true,mic:true,tap:false,sens:2}};
 let S;
 function load(saved){
   let st={};try{st=JSON.parse(localStorage.getItem('littlekeys')||'{}')}catch(e){}
@@ -257,9 +289,11 @@ function tone(f,dur=1.5){
 function say(t){if(!S.o.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1.25;hush(900+t.length*90);u.onend=()=>{quiet=performance.now()+250};speechSynthesis.speak(u)}catch(e){}}
 
 /* keyboard */
+function kstaff(k){const g=6,b=30,st=k-MID,y=b-(st-2)*g/2,ln=[0,1,2,3,4].map(i=>`<line x1="2" x2="38" y1="${b-i*g}" y2="${b-i*g}" stroke="#3b1d2a" stroke-width="1"/>`).join(''),L=yy=>`<line x1="12" x2="28" y1="${yy}" y2="${yy}" stroke="#3b1d2a" stroke-width="1"/>`;
+  return `<svg class="ks" viewBox="0 0 40 52" aria-hidden="true">${ln}${st<=0?L(b+g):''}${st<=-2?L(b+2*g):''}<line x1="${st<6?24:16}" x2="${st<6?24:16}" y1="${y}" y2="${st<6?y-15:y+15}" stroke="#3b1d2a" stroke-width="1.3"/><ellipse cx="20" cy="${y}" rx="4.4" ry="3.3" transform="rotate(-20 20 ${y})" fill="#3b1d2a"/></svg>`}
 const keys=$('keys'),blk=$('blk');
-keys.innerHTML=NOTES.map((N,i)=>`<button class="wk${i===MID?' midc':''}" id="k${i}" data-i="${i}" style="--c:${N.c};--d:${dark(N.c,.62)}" aria-label="${N.n} ${N.a}"><span class="stk f">${face(i)}</span><span class="ltr">${N.n}</span></button>`).join('');
-blk.innerHTML=BLACK.map((b,j)=>`<button class="bk" data-b="${j}" style="left:${(b.after+1)*100/W}%" aria-label="black key"></button>`).join('');
+keys.innerHTML=NOTES.map((N,i)=>`<button class="wk${i===MID?' midc':''}" id="k${i}" data-i="${i}" style="--c:${N.c};--d:${dark(N.c,.62)}" aria-label="${N.n} ${N.a}">${kstaff(i)}<span class="stk f">${face(i)}</span><span class="dot">${N.n}<sup>${N.m<60?3:N.m<72?4:5}</sup></span></button>`).join('');
+blk.innerHTML=BLACK.map((b,j)=>`<button class="bk" data-b="${j}" style="left:${(b.after+1)*100/W}%" aria-label="black key"><span>${NOTES[b.after].n}♯<br>${NOTES[b.after+1].n}♭</span></button>`).join('');
 function flash(el){el.classList.add('on');setTimeout(()=>el.classList.remove('on'),180)}
 function down(e){
   const w=e.target.closest('.wk,.bk');if(!w)return;e.preventDefault();
@@ -270,7 +304,7 @@ function down(e){
 $('kb').addEventListener('pointerdown',down);
 const canTap=()=>S.o.tap||!mic;
 function tell(t){const m=$('msg');if(m)m.textContent=t}
-function applyOpts(){$('kb').classList.toggle('lock',!canTap());keys.classList.toggle('hide-l',!S.o.letters);keys.classList.toggle('hide-a',!S.o.animals)}
+function applyOpts(){$('kb').classList.toggle('lock',!canTap());keys.classList.toggle('hide-s',!S.o.kstaff);keys.classList.toggle('hide-l',!S.o.letters);keys.classList.toggle('hide-a',!S.o.animals)}
 function target(){
   if(S.mode==='songs'&&S.song!=null&&!demo)return song().n[S.idx]?.k??-1;
   if(S.mode==='find'&&S.find.wrong>0)return S.find.t;
@@ -302,7 +336,7 @@ function floatUp(i){
   const st=$('stage'),el=document.createElement('div'),kr=$('k'+i).getBoundingClientRect(),sr=st.getBoundingClientRect();
   el.className='fly f';el.innerHTML=face(i)+`<b style="color:${NOTES[i].c}">${NOTES[i].n}</b>`;el.style.left=(kr.left-sr.left+kr.width/2-45)+'px';el.style.setProperty('--r',(Math.random()*60-30)+'deg');
   st.appendChild(el);setTimeout(()=>el.remove(),2300);
-  const l=$('lastn');if(l){l.innerHTML=`<span style="color:${NOTES[i].c}">${NOTES[i].a}</span> plays ${NOTES[i].n}`}
+  const l=$('lastn');if(l){l.innerHTML=`<span class="nm" style="background:${NOTES[i].c}">${NOTES[i].a}</span> plays ${NOTES[i].n}`}
 }
 
 /* views */
@@ -319,7 +353,7 @@ function view(){
     const s=song(),nar=innerWidth<600,a=Math.max(0,S.idx-(nar?1:2)),seg=s.n.slice(a,S.idx+(nar?4:6));
     v.innerHTML=`<div class="play"><div class="top"><button class="pill" id="back">‹ Songs</button><h2>${s.t}</h2><button class="pill w" id="listen">${demo?'■ Stop':'▶ Listen'}</button></div>
     <div class="mid"><div class="road">${seg.map((x,j)=>{const g=a+j;return`<div class="rn ${g<S.idx?'done':g===S.idx?'now':''}" id="r${g}"><div class="f">${face(x.k)}</div><span>${x.l}</span></div>`}).join('')}</div>${S.o.staff?`<div class="staff">${staff(s.n[S.idx]?.k??0)}</div>`:''}</div>
-    <p class="msg" id="msg">${S.idx<s.n.length?`Play <b style="color:${NOTES[s.n[S.idx].k].c}">${NOTES[s.n[S.idx].k].a}</b> on your piano`:'You did it!'}</p><div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
+    <p class="msg" id="msg">${S.idx<s.n.length?`Play <b class="nm" style="background:${NOTES[s.n[S.idx].k].c}">${NOTES[s.n[S.idx].k].a}</b> on your piano`:'You did it!'}</p><div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
   }
   else if(S.mode==='find'){
     v.innerHTML=`<div class="find"><div class="chips">${[[3,'Cat Dog Elephant'],[5,'+ Frog Giraffe'],[7,'All friends']].map(([n,l])=>`<button data-l="${n}" aria-pressed="${S.lvl===n}">${l}</button>`).join('')}</div>
@@ -337,7 +371,7 @@ function dots(){const d=$('dots');if(d)d.innerHTML=Array.from({length:10},(_,i)=
 function nextFind(){
   const f=S.find;let t;do{t=MID+Math.floor(Math.random()*S.lvl)}while(t===f.last&&S.lvl>1);f.t=f.last=t;f.wrong=0;
   const N=NOTES[t];$('bigf').classList.remove('yay');$('bigf').innerHTML=face(t);
-  $('ask').innerHTML=`Find <span style="color:${N.c}">${N.a}</span> · ${N.n}`;$('msg').textContent='';say('Can you find '+N.a+'? '+N.n+'.');glow();
+  $('ask').innerHTML=`Find <span class="nm" style="background:${N.c}">${N.a}</span> · ${N.n}`;$('msg').textContent='';say('Can you find '+N.a+'? '+N.n+'.');glow();
 }
 async function listen(){
   const s=song(),me=++demo;view();
@@ -370,7 +404,7 @@ $('view').addEventListener('click',e=>{
 });
 $('again').onclick=()=>{$('win').hidden=true;if(S.mode==='songs'){S.idx=0;S.miss=0;view()}else{view();nextFind()}};
 $('more').onclick=()=>{$('win').hidden=true;if(S.mode==='songs'){S.song=null;view()}else{view();nextFind()}};
-const opts=['letters','animals','voice','staff','mic','tap'];
+const opts=['letters','animals','kstaff','voice','staff','mic','tap'];
 $('gear').onclick=()=>{opts.forEach(o=>$('o-'+o).checked=o==='mic'?!!mic:S.o[o]);$('o-sens').value=S.o.sens;$('reset').textContent='Reset stars';$('set').hidden=false};
 $('close').onclick=()=>{$('set').hidden=true;view()};
 opts.forEach(o=>$('o-'+o).onchange=e=>{S.o[o]=e.target.checked;if(o==='mic'){S.o.mic=true;e.target.checked?startMic():stopMic()}save();applyOpts()});
@@ -436,7 +470,7 @@ function loop(){
 /* boot */
 function start(saved){
   load(saved||{});micUI();
-  $('hk').innerHTML=Array.from({length:14},(_,j)=>`<rect x="${12+j*21.1}" y="12" width="19" height="96" rx="3" fill="${j===7?'#ff3b3b':'#fff'}"/>`).join('')+[1,2,4,5,6,8,9,11,12,13].map(j=>`<rect x="${12+j*21.1-6}" y="12" width="12" height="58" rx="2" fill="#1a1240"/>`).join('')+`<text x="${12+7*21.1+9.5}" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">C</text>`;updTot();$('star0').innerHTML=star(true).replace('<svg','<svg width="26" height="26"');
+  $('hk').innerHTML=Array.from({length:14},(_,j)=>`<rect x="${12+j*21.1}" y="12" width="19" height="96" rx="3" fill="${j===7?'#e5321f':'#fff'}"/>`).join('')+[1,2,4,5,6,8,9,11,12,13].map(j=>`<rect x="${12+j*21.1-6}" y="12" width="12" height="58" rx="2" fill="#1a1240"/>`).join('')+`<text x="${12+7*21.1+9.5}" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Fredoka,sans-serif">C</text>`;updTot();$('star0').innerHTML=star(true).replace('<svg','<svg width="26" height="26"');
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   view();if(S.mode==='find')nextFind();
 }

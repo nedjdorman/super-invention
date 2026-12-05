@@ -418,25 +418,31 @@ $('reset').onclick=e=>{if(e.target.textContent==='Reset stars'){e.target.textCon
 
 /* microphone: listen to the real piano */
 let mic=null;
-const GATE=[0,.02,.008,.003];
+const GATE=[0,.01,.004,.0015];
 function pitch(b,sr,gate){
-  const n=b.length;let r=0;for(let i=0;i<n;i++)r+=b[i]*b[i];r=Math.sqrt(r/n);if(r<gate)return[-1,r,0];
-  let a=0,z=n-1;const th=.2*Math.max(...b.map(Math.abs));for(let i=0;i<n/2;i++)if(Math.abs(b[i])<th){a=i;break}for(let i=1;i<n/2;i++)if(Math.abs(b[n-i])<th){z=n-i;break}
-  const x=b.slice(a,z),m=x.length,c=new Float32Array(m);for(let i=0;i<m;i++){let q=0;for(let j=0;j<m-i;j++)q+=x[j]*x[j+i];c[i]=q}
-  let d=0;while(d<m-1&&c[d]>c[d+1])d++;let mx=-1,p=-1;for(let i=d;i<m;i++)if(c[i]>mx){mx=c[i];p=i}
-  if(p<1||p>=m-1)return[-1,r,0];
-  let T=p;const y1=c[T-1],y2=c[T],y3=c[T+1],A=(y1+y3-2*y2)/2,B=(y3-y1)/2;if(A)T-=B/(2*A);
-  return[sr/T,r,c[p]/(c[0]*(m-p)/m)];
+  /* McLeod-style pitch: halve the sample rate (also a gentle low-pass), then a normalised autocorrelation over 65-1100 Hz */
+  const n=b.length>>1,x=new Float32Array(n);let mean=0;for(let i=0;i<b.length;i++)mean+=b[i];mean/=b.length;
+  let e=0;for(let i=0;i<n;i++){const v=(b[2*i]+b[2*i+1])*.5-mean;x[i]=v;e+=v*v}
+  const r=Math.sqrt(e/n);if(r<gate)return[-1,r,0];
+  const fs=sr/2,t0=Math.max(2,Math.floor(fs/1100)),t1=Math.min((n>>1)-2,Math.ceil(fs/65)),sq=new Float32Array(n+1),d=new Float32Array(t1+2);
+  for(let i=0;i<n;i++)sq[i+1]=sq[i]+x[i]*x[i];
+  for(let t=t0-1;t<=t1+1;t++){let ac=0;for(let j=0;j<n-t;j++)ac+=x[j]*x[j+t];const m=sq[n-t]+sq[n]-sq[t];d[t]=m>0?2*ac/m:0}
+  let best=0;const pk=[];for(let t=t0;t<=t1;t++)if(d[t]>0&&d[t]>=d[t-1]&&d[t]>d[t+1]){pk.push(t);if(d[t]>best)best=d[t]}
+  if(best<=0)return[-1,r,0];
+  const p=pk.find(t=>d[t]>=best*.86);let T=p;const y1=d[p-1],y2=d[p],y3=d[p+1],A=(y1+y3-2*y2)/2,B=(y3-y1)/2;if(A)T-=B/(2*A);
+  return[fs/T,r,d[p]];
 }
 const PC={0:0,2:1,4:2,5:3,7:4,9:5,11:6};
-function noteOf(f){if(!(f>60&&f<2100))return null;const md=Math.round(69+12*Math.log2(f/440)),pc=((md%12)+12)%12;if(!(pc in PC))return -2;const ex=NOTES.findIndex(N=>N.m===md);return ex>=0?ex:MID+PC[pc]}
+function noteOf(f,c=1){if(!(f>60&&f<2100))return null;const fm=69+12*Math.log2(f/440);let md=Math.round(fm),pc=((md%12)+12)%12;
+  if(!(pc in PC)){if(c>.75&&Math.abs(fm-md)<.3)return -2;md=fm>md?md+1:md-1;pc=((md%12)+12)%12}
+  const ex=NOTES.findIndex(N=>N.m===md);return ex>=0?ex:MID+PC[pc]}
 function micUI(t){$('micbtn').classList.toggle('live',!!mic);$('micl').textContent=t||(mic?'Listening':'Not listening');applyOpts()}
 async function startMic(){
   const hm=$('hmsg'),msg=$('micmsg');
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('none');
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    mic={s,an:null,buf:new Float32Array(2048),last:-1,run:0,held:false,pr:0,tick:0,t0:performance.now(),peak:0,f:0,r:0};
+    mic={s,an:null,buf:new Float32Array(4096),last:-1,run:0,trig:null,armed:true,tt:0,qt:0,lo:1,pk:0,floor:.002,tick:0,t0:performance.now(),peak:0,f:0,r:0};
     graph();s.getAudioTracks()[0].onended=lost;
     try{await AC.resume()}catch(x){}
     if(AC.state!=='running')needTap('One more tap to switch the sound on.');else $('hello').hidden=true;
@@ -454,27 +460,29 @@ async function startMic(){
 let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 function lost(){if(!mic)return;mic=null;micUI();$('hmsg').textContent='Listening stopped. Tap Start listening to carry on.';$('hmsg').hidden=false;$('hello').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!mic)return;if(mic.s.getAudioTracks()[0].readyState==='ended')lost();else{wake();if(AC.state!=='running')AC.resume()}});
-function graph(){const a=ac(),an=a.createAnalyser(),z=a.createGain();an.fftSize=2048;z.gain.value=0;a.createMediaStreamSource(mic.s).connect(an);an.connect(z).connect(a.destination);mic.an=an;mic.t0=performance.now();mic.peak=0}
+function graph(){const a=ac(),an=a.createAnalyser(),z=a.createGain();an.fftSize=4096;z.gain.value=0;a.createMediaStreamSource(mic.s).connect(an);an.connect(z).connect(a.destination);mic.an=an;mic.t0=performance.now();mic.peak=0}
 function needTap(t){$('hmsg').textContent=t;$('hmsg').hidden=false;$('go').textContent='Tap to start';$('hello').hidden=false}
 function stopMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null}micUI()}
 function loop(){
-  if(!mic)return;requestAnimationFrame(loop);if(++mic.tick%2)return;
+  if(!mic)return;requestAnimationFrame(loop);++mic.tick;
   if(!AC||!mic.an)return;
   if(AC.state!=='running'){if($('hello').hidden)needTap('The sound switched off. Tap to start listening again.');return}
   mic.an.getFloatTimeDomainData(mic.buf);
   let pk=0;for(let q=0;q<mic.buf.length;q+=8)pk=Math.max(pk,Math.abs(mic.buf[q]));mic.peak=Math.max(mic.peak,pk);
   if(mic.peak===0&&performance.now()-mic.t0>2500){try{AC.close()}catch(x){}AC=null;mic.an=null;needTap('Almost ready! Tap once more so the iPad can hear the piano.');return}
-  const[f,r,clar]=pitch(mic.buf,AC.sampleRate,GATE[S.o.sens]);mic.f=f;mic.r=r;mic.c=clar;
+  const gate=Math.max(GATE[S.o.sens],mic.floor*1.3),[f,r,clar]=pitch(mic.buf,AC.sampleRate,gate);mic.f=f;mic.r=r;mic.c=clar;
+  mic.floor=r<mic.floor?r:mic.floor+(r-mic.floor)*.0007;
   $('lvl').style.width=Math.min(100,r*1500)+'%';
-  if(!$('set').hidden&&mic.tick%20===0){const n=f>0?noteOf(f):null;$('diag').textContent=`Sound level ${r.toFixed(3)} (needs ${GATE[S.o.sens]}) · pitch ${f>0?Math.round(f)+' Hz':'none'}${n>=0&&n!==null?' = '+NOTES[n].n:''} · clarity ${(clar||0).toFixed(2)} · audio ${AC.state} ${AC.sampleRate} Hz`}
-  if(performance.now()<quiet||demo||!$('win').hidden){mic.run=0;mic.held=true;mic.pr=r;return}
-  const onset=r>mic.pr*1.6+GATE[S.o.sens];mic.pr=r;if(onset)mic.held=false;
-  const i=clar>.45?noteOf(f):null;
-  if(i===null){mic.run=0;mic.last=null;if(r<GATE[S.o.sens])mic.held=false;return}
+  if(!$('set').hidden&&mic.tick%20===0){const n=f>0?noteOf(f):null;$('diag').textContent=`Sound level ${r.toFixed(3)} (needs ${gate.toFixed(3)}) · pitch ${f>0?Math.round(f)+' Hz':'none'}${n>=0&&n!==null?' = '+NOTES[n].n:''} · clarity ${(clar||0).toFixed(2)} · audio ${AC.state} ${AC.sampleRate} Hz`}
+  if(performance.now()<quiet||demo||!$('win').hidden){mic.run=0;mic.armed=false;mic.trig=-9;mic.pk=Math.max(mic.pk*.98,r);mic.lo=r;return}
+  const i=clar>.3?noteOf(f,clar):null;
+  if(i===null){mic.run=0;mic.last=null;mic.lo=Math.min(mic.lo,r);return}
+  mic.lo=Math.min(mic.lo,r);if(r>mic.lo*2&&r-mic.lo>gate&&performance.now()-mic.tt>200)mic.armed=true;
   mic.run=i===mic.last?mic.run+1:1;mic.last=i;
-  if(mic.run>=2&&!mic.held){mic.held=true;
+  if(mic.run>=4&&(mic.armed||(i!==mic.trig&&r>mic.pk*.3))){mic.armed=false;mic.trig=i;mic.pk=r;mic.lo=r;mic.tt=performance.now();mic.qt=mic.tick;
     if(i===-2){micUI('Heard a black key');tell('That’s a black key. Try a white one!');return}
     micUI('Heard '+NOTES[i].n);press(i,true)}
+  else if(i===mic.trig)mic.pk=Math.max(mic.pk,r);
 }
 
 /* boot */

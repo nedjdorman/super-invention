@@ -7,7 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Little Keys">
 <meta name="theme-color" content="#1d1655">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <title>Little Keys</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +22,7 @@
    LAYOUT one screen: slim top bar, stage fills the middle, keyboard owns the bottom 40% */
 :root{color-scheme:dark;--bg:#1d1655;--bg2:#2b2280;--ink:#fff;--soft:#c9c2ff;--red:#d8342c;--red2:#a8241e;--kb:clamp(170px,40vh,340px);--dk:#1a1240}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
 body{background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);font:500 17px/1.4 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) var(--kb);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -37,18 +40,19 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 /* keyboard */
 #kb{position:relative;background:linear-gradient(var(--red),var(--red2));border-radius:28px 28px 0 0;padding:16px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:inset 0 6px 0 #ff6a5c,0 -6px 30px #0006;touch-action:none}
 #kw{position:relative;height:100%}
-#keys{position:relative;display:flex;gap:5px;height:100%}
-.wk{flex:1;position:relative;background:linear-gradient(#fff 60%,#efeae2);border-radius:6px 6px 16px 16px;box-shadow:inset 0 -10px 0 #dcd5ca,0 4px 0 #7a1712;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16px;gap:4px;transition:transform .06s}
+#keys{position:relative;display:flex;gap:clamp(2px,.45vw,5px);height:100%}
+.wk{flex:1;position:relative;background:linear-gradient(#fff 60%,#efeae2);border-radius:6px 6px 16px 16px;box-shadow:inset 0 -10px 0 #dcd5ca,0 4px 0 #7a1712;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:clamp(8px,1.6vh,16px);gap:4px;transition:transform .06s}
+.wk.midc::after{content:"";position:absolute;top:8px;left:50%;translate:-50% 0;width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 3px #ff3b3b33}
 .wk.on{transform:translateY(4px);box-shadow:inset 0 -4px 0 #dcd5ca,0 0 0 #7a1712;background:linear-gradient(#fff 30%,color-mix(in srgb,var(--c) 35%,#fff))}
-.stk{width:min(78%,72px);aspect-ratio:1;transition:transform .15s}
+.stk{width:min(80%,64px);aspect-ratio:1;transition:transform .15s}
 .wk.on .stk{transform:scale(1.12) rotate(-6deg)}
-.ltr{font-weight:700;font-size:clamp(20px,3vw,30px);line-height:1;color:var(--d)}
+.ltr{font-weight:700;font-size:clamp(15px,2.6vw,28px);line-height:1;color:var(--d)}
 .hide-l .ltr,.hide-a .stk{visibility:hidden}
 .wk.tgt{box-shadow:inset 0 -10px 0 #dcd5ca,0 0 0 6px var(--c),0 0 34px 6px var(--c);z-index:1}
-.wk.tgt::before{content:"";position:absolute;top:18%;left:50%;width:0;height:0;border:16px solid transparent;border-top:22px solid var(--c);translate:-50% 0;animation:bob .7s ease-in-out infinite alternate;filter:drop-shadow(0 2px 0 #0003)}
+.wk.tgt::before{content:"";position:absolute;top:18%;left:50%;width:0;height:0;border:min(16px,2.6vw) solid transparent;border-top:min(22px,3.6vw) solid var(--c);translate:-50% 0;animation:bob .7s ease-in-out infinite alternate;filter:drop-shadow(0 2px 0 #0003)}
 .wk.nope{animation:wob .35s}
 #blk{position:absolute;inset:0;pointer-events:none}
-.bk{position:absolute;top:0;width:calc(12.5% * .58);height:56%;translate:-50% 0;background:linear-gradient(#3a3550,#14111f);border-radius:0 0 10px 10px;box-shadow:inset 0 -8px 0 #000,0 3px 0 #0006;pointer-events:auto}
+.bk{position:absolute;top:0;width:calc(100% / 11 * .58);height:56%;translate:-50% 0;background:linear-gradient(#3a3550,#14111f);border-radius:0 0 10px 10px;box-shadow:inset 0 -8px 0 #000,0 3px 0 #0006;pointer-events:auto}
 .bk.on{background:#14111f;box-shadow:inset 0 -3px 0 #000}
 @keyframes bob{to{translate:-50% 10px}}
 @keyframes wob{25%{rotate:-2deg}75%{rotate:2deg}}
@@ -60,10 +64,12 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .fly b{position:absolute;left:50%;top:100%;translate:-50% 2px;font-size:22px;font-weight:700;white-space:nowrap}
 @keyframes fly{0%{transform:translateY(40px) scale(.4);opacity:0}15%{opacity:1;transform:translateY(-30px) scale(1)}100%{transform:translateY(-62vh) rotate(var(--r));opacity:0}}
 /* songs */
-.list{width:100%;height:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;align-content:start;padding:6px 2px 12px}
+.songs{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+.chips.cats{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cats button{flex:none}
+.list{width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;align-content:start;padding:6px 2px 12px}
 .card{background:#fff;color:var(--dk);border-radius:22px;padding:14px 16px;text-align:left;display:grid;gap:6px;box-shadow:0 6px 0 #0004;min-height:130px}
 .card:active{transform:translateY(3px);box-shadow:0 3px 0 #0004}
-.card .row{display:flex;gap:2px;height:34px}.card .row .f{width:34px}
+.card .row{display:flex;gap:2px;height:34px;overflow:hidden}.card .row .f{width:34px;flex:none}
 .card h3{margin:0;font-size:21px;line-height:1.1}
 .card small{color:#6b6490;font-size:15px}
 .st{display:flex;gap:3px}.st svg{width:22px;height:22px}
@@ -74,11 +80,11 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .pill.w{background:#fff;color:var(--dk)}
 .mid{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,36px)}
 .road{display:flex;align-items:flex-end;gap:clamp(4px,1.2vw,14px);overflow:hidden}
-.rn{display:grid;justify-items:center;gap:4px;width:clamp(44px,7vw,74px);transition:opacity .2s}
+.rn{display:grid;justify-items:center;gap:4px;width:clamp(34px,min(7vw,8vh),74px);transition:opacity .2s}
 .rn .f{width:100%;aspect-ratio:1}
 .rn span{font-size:16px;white-space:nowrap;color:var(--soft)}
 .rn.done{opacity:.28}
-.rn.now{width:clamp(90px,15vw,150px)}
+.rn.now{width:clamp(56px,min(15vw,15vh),150px)}
 .rn.now span{font-size:clamp(22px,3vw,30px);color:#fff;font-weight:700}
 .rn.now .f{animation:hop .9s ease-in-out infinite}
 @keyframes hop{50%{transform:translateY(-10px)}}
@@ -119,13 +125,17 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .note{font-size:15px;color:#6b6490;text-align:left;margin:0}
 .cf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s linear forwards;z-index:6;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:900px){.mic span{display:none}}
 @media(max-width:700px){.mic span{display:none}h1{font-size:22px}nav button{padding:0 12px;font-size:16px}header{gap:8px}.staff{display:none}}
+@media(max-width:600px){:root{--kb:clamp(150px,31vh,250px)}header{gap:6px;padding-bottom:4px}h1{margin-right:auto;font-size:20px}nav button{white-space:nowrap}nav{order:5;width:100%;margin:0;justify-content:space-between}nav button{flex:1;padding:0 4px;font-size:15px}.tot{font-size:17px;padding:0 10px 0 6px}#stage{padding:6px 12px}.top h2{font-size:20px}.pill{padding:0 14px;font-size:16px}.rn span{font-size:14px}.free h2,.find h2{font-size:28px}.free p{font-size:16px}.list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.rn{width:clamp(40px,12vw,62px)}.rn.now{width:clamp(80px,27vw,130px)}.card{padding:12px;min-height:0}.card h3{font-size:18px}.card small{font-size:13px}.card .row{height:26px}.card .row .f{width:26px}#kb{padding-top:10px;border-radius:20px 20px 0 0}.wk{border-radius:4px 4px 10px 10px;box-shadow:inset 0 -6px 0 #dcd5ca,0 3px 0 #7a1712}}
+@media(max-width:360px){h1 .ttl{display:none}.top h2{font-size:18px}}
+@media(max-height:500px){:root{--kb:clamp(120px,38vh,200px)}header{flex-wrap:nowrap;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:2px;gap:8px}h1 .ttl,.mic span{display:none}h1{font-size:20px}nav{margin-inline:auto}nav button{padding:0 14px;font-size:16px}.tot{font-size:17px}nav{padding:3px}nav button,.pill,.chips button,.mic,.tot,.gear{min-height:38px}.gear{width:38px;height:38px}#stage{padding:4px 12px}.top h2{font-size:18px}.rn{width:clamp(34px,5vw,50px)}.rn.now{width:clamp(58px,9vw,84px)}.rn span{font-size:13px}.rn.now span{font-size:18px}.staff{display:none}.msg{font-size:15px;min-height:1.2em}.bar{height:8px}.play{gap:2px}.big{width:clamp(50px,17vh,90px)}.free h2,.find h2{font-size:24px}.find{gap:2px}.free p{font-size:15px;margin-top:4px}.dots i{width:10px;height:10px}#kb{padding-top:8px}.wk{padding-bottom:6px}.stk{width:min(70%,40px)}.ltr{font-size:15px}.box{padding:14px;gap:8px;border-radius:20px}.box h2{font-size:24px}.hello .mc{display:none}.hello p{font-size:15px}.go{min-height:52px!important;font-size:20px!important}.box .st svg{width:44px;height:44px}.opt{min-height:40px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1><i><b style="background:#ff3b3b"></b><b style="background:#ffd21f"></b><b style="background:#1fa2ff"></b></i>Little Keys</h1>
+  <h1><i><b style="background:#ff3b3b"></b><b style="background:#ffd21f"></b><b style="background:#1fa2ff"></b></i><span class="ttl">Little Keys</span></h1>
   <nav aria-label="Modes">
     <button id="m-play" data-m="play">Play</button>
     <button id="m-songs" data-m="songs">Songs</button>
@@ -147,8 +157,8 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 <div class="ov hello" id="hello"><div class="box">
   <div class="mc"><svg viewBox="0 0 320 120" aria-label="Middle C on a piano"><rect x="0" y="0" width="320" height="120" rx="14" fill="#d8342c"/><g id="hk"></g></svg></div>
   <h2>Sit at the piano</h2>
-  <p>Little Keys listens to your piano and lights up every note you play. Put the iPad on the music stand.</p>
-  <p><b>Find Cat (middle C):</b> the white key just left of the two black keys, near the middle of the piano.</p>
+  <p>Little Keys listens to your piano and lights up every note you play. Stand the iPad or iPhone on the music stand.</p>
+  <p><b>Find Cat (middle C):</b> the white key just left of the two black keys, near the middle of the piano. On screen it has a red dot.</p>
   <button class="pill w go" id="go">Start listening</button>
   <p class="note" id="hmsg"></p>
   <button class="lnk" id="nomic">Use the screen keys instead</button>
@@ -164,28 +174,47 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
   <label class="opt">Mic sensitivity <input type="range" id="o-sens" min="1" max="3" step="1" style="width:140px;accent-color:#d8342c"></label>
   <label class="opt">Screen keys can be tapped <input type="checkbox" id="o-tap"></label>
   <p class="note" id="micmsg">Little Keys hears notes from any octave. If notes are missed, raise the sensitivity; if it hears notes nobody played, lower it. Tip: coloured dot stickers on the real keys (red C, orange D, yellow E…) make the screen and the piano match.</p>
-  <p class="note">No sound from the iPad? Check the silent switch and volume. The iPad stops listening while it is talking or playing a demo, so it never hears itself.</p>
+  <p class="note">No sound? Check the silent switch and volume. The iPad stops listening while it is talking or playing a demo, so it never hears itself.</p>
   <div class="btns"><button class="pill" id="reset">Reset stars</button><button class="pill w" id="close">Done</button></div>
 </div></div>
 
 <script>
 {
 const NOTES=[
- {n:'C',a:'Cat',c:'#ff3b3b',f:261.63},{n:'D',a:'Dog',c:'#ff8a1f',f:293.66},{n:'E',a:'Elephant',c:'#ffc800',f:329.63},
- {n:'F',a:'Frog',c:'#2ecc55',f:349.23},{n:'G',a:'Giraffe',c:'#1fa2ff',f:392.00},{n:'A',a:'Ant',c:'#6b5cff',f:440.00},
- {n:'B',a:'Bear',c:'#d94cff',f:493.88},{n:'C',a:'Cat',c:'#ff3b3b',f:523.25}];
-const BLACK=[{after:0,f:277.18},{after:1,f:311.13},{after:3,f:369.99},{after:4,f:415.30},{after:5,f:466.16}];
-const IDX={C:0,D:1,E:2,F:3,G:4,A:5,B:6,C2:7};
+ {n:'G',a:'Giraffe',c:'#1fa2ff',f:196.00,m:55},{n:'A',a:'Ant',c:'#6b5cff',f:220.00,m:57},{n:'B',a:'Bear',c:'#d94cff',f:246.94,m:59},
+ {n:'C',a:'Cat',c:'#ff3b3b',f:261.63,m:60},{n:'D',a:'Dog',c:'#ff8a1f',f:293.66,m:62},{n:'E',a:'Elephant',c:'#ffc800',f:329.63,m:64},
+ {n:'F',a:'Frog',c:'#2ecc55',f:349.23,m:65},{n:'G',a:'Giraffe',c:'#1fa2ff',f:392.00,m:67},{n:'A',a:'Ant',c:'#6b5cff',f:440.00,m:69},
+ {n:'B',a:'Bear',c:'#d94cff',f:493.88,m:71},{n:'C',a:'Cat',c:'#ff3b3b',f:523.25,m:72}];
+const MID=3,W=NOTES.length;
+const BLACK=[0,1,3,4,6,7,8].map(k=>({after:k,f:NOTES[k].f*Math.pow(2,1/12)}));
+const IDX={G3:0,A3:1,B3:2,C:3,D:4,E:5,F:6,G:7,A:8,B:9,C5:10};
+const CATS=[['all','All songs'],['first','First songs'],['rhymes','Nursery rhymes'],['xmas','Christmas']];
+/* Melodies from published scores: Wikipedia (Twinkle, Row, Hot Cross Buns, Baa Baa, London Bridge, Frere Jacques, Five Little Ducks,
+   Itsy Bitsy, Wheels on the Bus, Rain Rain, Pop Goes the Weasel, Happy Birthday), noobnotes.net (Santa Claus, Up on the Housetop),
+   keyloro.app (Jolly Old Saint Nicholas). Transposed to C; a lyric of ~ means the note continues the syllable before it. */
 const SONGS=[
- {id:'buns',t:'Hot Cross Buns',s:'E:Hot D:cross C:buns:2 E:Hot D:cross C:buns:2 C:One C:a C:pen C:ny D:two D:a D:pen D:ny E:Hot D:cross C:buns:2'},
- {id:'mary',t:'Mary Had a Little Lamb',s:'E:Ma D:ry C:had D:a E:lit E:tle E:lamb:2 D:lit D:tle D:lamb:2 E:lit G:tle G:lamb:2 E:Ma D:ry C:had D:a E:lit E:tle E:lamb E:its D:fleece D:was E:white D:as C:snow:2'},
- {id:'mac',t:'Old MacDonald',s:'C:Old C:Mac C:Don G:ald A:had A:a G:farm:2 E:E E:I D:E D:I C:O:2 G:And C:on C:his C:farm G:he A:had A:a G:cow:2 E:E E:I D:E D:I C:O:2'},
- {id:'twinkle',t:'Twinkle Twinkle Little Star',s:'C:Twin C:kle G:twin G:kle A:lit A:tle G:star:2 F:how F:I E:won E:der D:what D:you C:are:2 G:Up G:a F:bove F:the E:world E:so D:high:2 G:Like G:a F:dia F:mond E:in E:the D:sky:2 C:Twin C:kle G:twin G:kle A:lit A:tle G:star:2 F:how F:I E:won E:der D:what D:you C:are:2'},
- {id:'ode',t:'Ode to Joy',s:'E E F G G F E D C C D E E:1.5 D:.5 D:2 E E F G G F E D C C D E D:1.5 C:.5 C:2'},
- {id:'row',t:'Row Row Row Your Boat',s:'C:Row C:row C:row D:your E:boat:2 E:gent D:ly E:down F:the G:stream:2 C2:mer C2:ri C2:ly G:mer G:ri G:ly E:mer E:ri E:ly C:mer C:ri C:ly G:life F:is E:but D:a C:dream:2'},
- {id:'jingle',t:'Jingle Bells',s:'E:Jin E:gle E:bells:2 E:jin E:gle E:bells:2 E:jin G:gle C:all D:the E:way:3 F:oh F:what F:fun F:it F:is E:to E:ride E:in E:a D:one D:horse E:o D:pen G:sleigh:2'}
-].map(s=>({...s,n:s.s.split(' ').map(t=>{const[k,l,d]=t.split(':');const i=IDX[k];return{k:i,l:l||NOTES[i].a,d:+d||1}})}));
-SONGS.forEach(s=>{s.u=[...new Set(s.n.map(x=>x.k%7))].length});
+ {id:'buns',c:'first',t:'Hot Cross Buns',s:'E:Hot D:cross C:buns:2 E:Hot D:cross C:buns:2 C:One:.5 C:a:.5 C:pen:.5 C:ny:.5 D:two:.5 D:a:.5 D:pen:.5 D:ny:.5 E:Hot D:cross C:buns:2'},
+ {id:'mary',c:'first',t:'Mary Had a Little Lamb',s:'E:Ma D:ry C:had D:a E:lit E:tle E:lamb:2 D:lit D:tle D:lamb:2 E:lit G:tle G:lamb:2 E:Ma D:ry C:had D:a E:lit E:tle E:lamb E:its D:fleece D:was E:white D:as C:snow:2'},
+ {id:'rain',c:'first',t:'Rain, Rain, Go Away',s:'G:Rain E:rain G:go:.5 G:a:.5 E:way:2 G:come:.5 G:a:.5 E:gain:.5 A:an:.5 G:o:.5 G:ther:.5 E:day:2 F:all:.5 F:the:.5 D:chil:.5 D:dren:.5 F:want:.5 F:to:.5 D:play:2 G:Rain:.5 F:~:.5 E:rain:.5 D:~:.5 E:go:.5 C:a:.5 C:way:2'},
+ {id:'twinkle',c:'first',t:'Twinkle Twinkle Little Star',s:'C:Twin C:kle G:twin G:kle A:lit A:tle G:star:2 F:how F:I E:won E:der D:what D:you C:are:2 G:Up G:a F:bove F:the E:world E:so D:high:2 G:Like G:a F:dia F:mond E:in E:the D:sky:2 C:Twin C:kle G:twin G:kle A:lit A:tle G:star:2 F:how F:I E:won E:der D:what D:you C:are:2'},
+ {id:'ode',c:'first',t:'Ode to Joy',s:'E E F G G F E D C C D E E:1.5 D:.5 D:2 E E F G G F E D C C D E D:1.5 C:.5 C:2'},
+ {id:'baa',c:'rhymes',t:'Baa Baa Black Sheep',s:'C:Baa C:baa G:black G:sheep A:have:.5 B:you:.5 C5:an:.5 A:y:.5 G:wool:2 F:Yes F:sir E:yes E:sir D:three D:bags C:full:2 G:One G:for:.5 G:the:.5 F:mas F:ter:.5 F:and:.5 E:one E:for:.5 E:the:.5 D:dame:1.5 D:and:.5 G:one G:for:.5 G:the:.5 F:lit:.5 G:tle:.5 A:boy:.5 F:who:.5 E:lives D:down:.5 D:the:.5 C:lane:2'},
+ {id:'mac',c:'rhymes',t:'Old MacDonald',s:'C:Old C:Mac C:Don G:ald A:had A:a G:farm:2 E:E E:I D:E D:I C:O:2 G:And C:on C:his C:farm G:he A:had A:a G:cow:2 E:E E:I D:E D:I C:O:2'},
+ {id:'ducks',c:'rhymes',t:'Three Little Ducks',s:'E:Three D:lit:.5 D:tle:.5 C:ducks C5:went B:out A:one G:day:2 G:O C:ver:.5 C:the:.5 F:hills E:and E:far D:a D:way:2 E:Mo:.5 E:ther:.5 D:duck C:said C5:quack B:quack A:quack G:quack:1.5 G:but:.5 G:on C:ly F:two E:lit:.5 E:tle:.5 D:ducks D:came C:back:2'},
+ {id:'row',c:'rhymes',t:'Row Row Row Your Boat',s:'C:Row:1.5 C:row:1.5 C:row D:your:.5 E:boat:1.5 E:gent D:ly:.5 E:down F:the:.5 G:stream:3 C5:mer:.5 C5:ri:.5 C5:ly:.5 G:mer:.5 G:ri:.5 G:ly:.5 E:mer:.5 E:ri:.5 E:ly:.5 C:mer:.5 C:ri:.5 C:ly:.5 G:life F:is:.5 E:but D:a:.5 C:dream:3'},
+ {id:'london',c:'rhymes',t:'London Bridge',s:'G:Lon:.75 A:don:.25 G:Bridge:.5 F:is:.5 E:fall:.5 F:ing:.5 G:down D:fall:.5 E:ing:.5 F:down E:fall:.5 F:ing:.5 G:down G:Lon:.75 A:don:.25 G:Bridge:.5 F:is:.5 E:fall:.5 F:ing:.5 G:down D:my G:fair E:la:.5 C:dy:1.5'},
+ {id:'frere',c:'rhymes',t:'Are You Sleeping? (Frère Jacques)',s:'C:Are D:you E:sleep C:ing C:are D:you E:sleep C:ing E:Bro F:ther G:John:2 E:Bro F:ther G:John:2 G:Morn:.5 A:ing:.5 G:bells:.5 F:are:.5 E:ring C:ing G:morn:.5 A:ing:.5 G:bells:.5 F:are:.5 E:ring C:ing C:ding G3:dang C:dong:2 C:ding G3:dang C:dong:2'},
+ {id:'itsy',c:'rhymes',t:'Itsy Bitsy Spider',s:'G3:The:.5 C:it C:sy:.5 C:bit D:sy:.5 E:spi:1.5 E:der E:crawled:.5 D:up C:the:.5 D:wa E:ter:.5 C:spout:3 E:Down:1.5 E:came F:the:.5 G:rain:3 G:and F:washed E:the:.5 F:spi G:der:.5 E:out:3 C:Up:1.5 C:came D:the:.5 E:sun:3 E:and D:dried C:up:.5 D:all E:the:.5 C:rain:3 B3:And B3:the:.5 C:it C:sy:.5 C:bit D:sy:.5 E:spi:1.5 E:der E:went:.5 D:up C:the:.5 D:spout E:a:.5 C:gain:2'},
+ {id:'wheels',c:'rhymes',t:'The Wheels on the Bus',s:'G3:The:.5 C:wheels:.5 C:on:.25 C:the:.25 C:bus:.5 E:go:.5 G:round:.5 E:and:.5 C:round D:round:.5 D:and:.5 D:round B3:round:.5 A3:and:.5 G3:round:.75 G3:the:.25 C:wheels:.5 C:on:.25 C:the:.25 C:bus:.5 E:go:.5 G:round:.5 E:and:.5 C:round D:all G3:through:.75 G3:the:.25 C:town:2'},
+ {id:'weasel',c:'rhymes',t:'Pop Goes the Weasel',s:'C:Half C:a:.5 D:pound D:of:.5 E:tup:.5 G:pen:.5 E:ny:.5 C:rice:1.5 C:half C:a:.5 D:pound D:of:.5 E:trea:1.5 C:cle:1.5 C:That’s C:the:.5 D:way D:the:.5 E:mon:.5 G:~:.5 E:ey:.5 C:goes:1.5 A:Pop!:1.5 D:goes F:the:.5 E:wea:1.5 C:sel:1.5'},
+ {id:'bday',c:'rhymes',t:'Happy Birthday',s:'G3:Hap:.75 G3:py:.25 A3:birth G3:day C:to B3:you:2 G3:hap:.75 G3:py:.25 A3:birth G3:day D:to C:you:2 G3:hap:.75 G3:py:.25 G:birth E:day C:dear B3:friend A3:~:2 F:hap:.75 F:py:.25 E:birth C:day D:to C:you:2'},
+ {id:'jingle',c:'xmas',t:'Jingle Bells',s:'E:Jin E:gle E:bells:2 E:jin E:gle E:bells:2 E:jin G:gle C:all:1.5 D:the:.5 E:way:4 F:oh F:what F:fun:1.5 F:it:.5 F:is E:to E:ride E:in:.5 E:a:.5 D:one D:horse E:o D:pen:2 G:sleigh:2'},
+ {id:'jolly',c:'xmas',t:'Jolly Old Saint Nicholas',s:'E:Jol E:ly E:old E:Saint D:Ni D:cho D:las:2 C:lean C:your C:ear C:this E:way:4 A3:Don’t A3:you A3:tell A3:a G3:sin G3:gle C:soul:2 B3:what C:I’m D:go E:ing~to D:say:4 E:Christ E:mas E:Eve E:is D:com D:ing D:soon:2 C:now C:you C:dear C:old E:man:4 A3:Whis A3:per A3:what A3:you’ll G3:bring G3:to C:me:2 D:tell C:me D:if E:you C:can:4'},
+ {id:'housetop',c:'xmas',t:'Up on the Housetop',s:'G:Up:.5 G:on:.5 A:the G:house:.5 E:top:.5 C:rein:.5 E:deer:.5 G:pause:2 A:Out:.5 A:jumps:.5 G:good E:old D:San:.5 G:ta:.5 G:Claus:2 G:Down:.5 G:through:.5 A:the:.5 G:chim:.5 E:ney:.5 D:with:.5 C:lots:.5 E:of:.5 G:toys:2 A:All:.5 A:for:.5 A:the G:lit:.5 G:tle:.5 E:ones D:Christ:.5 G:mas:.5 C:joys:2 F:Ho F:ho A:ho! G:Who:.5 G:would:.25 G:n’t:.25 E:go?:2 D:Ho F:ho F:ho! E:Who:.5 G:would:.25 G:n’t:.25 C:go?:.5 E:~:1.5 G:Up:.5 G:on:.5 A:the G:house:.5 E:top:.5 F:click G:click A:click!:2 G:Down:.5 G:through:.5 A:the G:chim:.5 E:ney:.5 E:with D:good G:Saint C:Nick!:2'},
+ {id:'santa',c:'xmas',t:'Santa Claus Is Coming to Town',s:'G::.5 E::.5 F::.5 G G G::.5 A::.5 B::.5 C5 C5:2 E::.5 F::.5 G G:2 G::.5 A::.5 G::.5 F F:2 E:San:.5 G:ta:.5 C:Claus E:is D:com:.5 F:ing:.5 B3:to C:town:3 G::.5 E::.5 F::.5 G G G::.5 A::.5 B::.5 C5 C5:2 E::.5 F::.5 G G:2 G::.5 A::.5 G::.5 F F:2 E:San:.5 G:ta:.5 C:Claus E:is D:com:.5 F:ing:.5 B3:to C:town:3'}
+].map(s=>({...s,n:s.s.split(' ').map(t=>{const[k,l,d]=t.split(':');const i=IDX[k];if(i===undefined)throw new Error(s.id+' '+t);return{k:i,l:l==='~'?'·':(l||NOTES[i].a),d:+d||1}})}));
+SONGS.forEach(s=>{s.u=new Set(s.n.map(x=>NOTES[x.k].n)).size;s.lo=s.n.some(x=>x.k<MID)});
+const same=(i,j)=>NOTES[i].n===NOTES[j].n;
 
 const dark=(h,m=.55)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*m).toString(16).padStart(2,'0')).join('');
 const P='#1a1240';
@@ -209,9 +238,9 @@ const DEF={mode:'play',song:null,idx:0,miss:0,lvl:3,find:{t:-1,n:0,wrong:0},best
 let S;
 function load(saved){
   let st={};try{st=JSON.parse(localStorage.getItem('littlekeys')||'{}')}catch(e){}
-  S={...DEF,...st,...saved,o:{...DEF.o,...st.o,...(saved&&saved.o)},find:{...DEF.find}};
+  S={...DEF,cat:'all',...st,...saved,o:{...DEF.o,...st.o,...(saved&&saved.o)},find:{...DEF.find}};
 }
-function save(){try{localStorage.setItem('littlekeys',JSON.stringify({best:S.best,total:S.total,o:{...S.o,mic:true},lvl:S.lvl}))}catch(e){}}
+function save(){try{localStorage.setItem('littlekeys',JSON.stringify({best:S.best,total:S.total,o:{...S.o,mic:true},lvl:S.lvl,cat:S.cat}))}catch(e){}}
 const $=id=>document.getElementById(id);
 
 /* audio */
@@ -228,8 +257,8 @@ function say(t){if(!S.o.voice||!window.speechSynthesis)return;try{speechSynthesi
 
 /* keyboard */
 const keys=$('keys'),blk=$('blk');
-keys.innerHTML=NOTES.map((N,i)=>`<button class="wk" id="k${i}" data-i="${i}" style="--c:${N.c};--d:${dark(N.c,.62)}" aria-label="${N.n} ${N.a}"><span class="stk f">${face(i)}</span><span class="ltr">${N.n}</span></button>`).join('');
-blk.innerHTML=BLACK.map((b,j)=>`<button class="bk" data-b="${j}" style="left:${(b.after+1)*12.5}%" aria-label="black key"></button>`).join('');
+keys.innerHTML=NOTES.map((N,i)=>`<button class="wk${i===MID?' midc':''}" id="k${i}" data-i="${i}" style="--c:${N.c};--d:${dark(N.c,.62)}" aria-label="${N.n} ${N.a}"><span class="stk f">${face(i)}</span><span class="ltr">${N.n}</span></button>`).join('');
+blk.innerHTML=BLACK.map((b,j)=>`<button class="bk" data-b="${j}" style="left:${(b.after+1)*100/W}%" aria-label="black key"></button>`).join('');
 function flash(el){el.classList.add('on');setTimeout(()=>el.classList.remove('on'),180)}
 function down(e){
   const w=e.target.closest('.wk,.bk');if(!w)return;e.preventDefault();
@@ -256,13 +285,13 @@ function press(i,mic){
   if(S.mode==='play')return floatUp(i);
   if(S.mode==='songs'&&S.song!=null){
     const s=song();if(S.idx>=s.n.length)return;const want=s.n[S.idx].k;
-    if(i%7===want%7){S.idx++;if(S.idx>=s.n.length)return finish();view()}
+    if(same(i,want)){S.idx++;if(S.idx>=s.n.length)return finish();view()}
     else{S.miss++;nope(want);tell('That was '+NOTES[i].a+'. Find '+NOTES[want].a+'!')}
     return;
   }
   if(S.mode==='find'){
     const f=S.find;if(f.t<0)return;
-    if(i%7===f.t%7){f.n++;S.total++;save();const N=NOTES[f.t];say('Yes! '+N.a+'. '+N.n+'!');$('msg').textContent='Yes! That’s '+N.a+'!';$('bigf').classList.add('yay');f.t=-1;f.wrong=0;glow();dots();updTot();
+    if(same(i,f.t)){f.n++;S.total++;save();const N=NOTES[f.t];say('Yes! '+N.a+'. '+N.n+'!');$('msg').textContent='Yes! That’s '+N.a+'!';$('bigf').classList.add('yay');f.t=-1;f.wrong=0;glow();dots();updTot();
       setTimeout(()=>{if(S.mode!=='find')return;if(f.n>=10){f.n=0;win('You found 10 notes!',3)}else nextFind()},1100)}
     else{f.wrong++;$('msg').textContent='That’s '+NOTES[i].a+'. Look for the glowing key!';glow()}
   }
@@ -281,12 +310,12 @@ let demo=0;
 function setMode(m){S.mode=m;S.song=null;demo=0;S.find={t:-1,n:0,wrong:0};document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));view();if(m==='find')nextFind()}
 function view(){
   const v=$('view');
-  if(S.mode==='play'){v.innerHTML=`<div class="free"><h2 id="lastn">Play any white key to meet a friend!</h2><p>Cat, Dog, Elephant, Frog, Giraffe, Ant, Bear… then Cat again.</p><p class="msg" id="msg"></p></div>`}
+  if(S.mode==='play'){v.innerHTML=`<div class="free"><h2 id="lastn">Play any white key to meet a friend!</h2><p>Cat, Dog, Elephant, Frog, Giraffe, Ant, Bear… then Cat again. The red dot is middle C.</p><p class="msg" id="msg"></p></div>`}
   else if(S.mode==='songs'&&S.song==null){
-    v.innerHTML=`<div class="list">${SONGS.map(s=>`<button class="card" data-s="${s.id}"><div class="row">${s.n.slice(0,6).map(x=>`<span class="f">${face(x.k)}</span>`).join('')}</div><h3>${s.t}</h3><small>${s.u} note friends · ${s.n.length} notes</small><div class="st">${stars(S.best[s.id]||0)}</div></button>`).join('')}</div>`;
+    v.innerHTML=`<div class="songs"><div class="chips cats">${CATS.map(([c,l])=>`<button data-c="${c}" aria-pressed="${(S.cat||'all')===c}">${l}</button>`).join('')}</div><div class="list">${SONGS.filter(s=>(S.cat||'all')==='all'||s.c===S.cat).map(s=>`<button class="card" data-s="${s.id}"><div class="row">${s.n.slice(0,6).map(x=>`<span class="f">${face(x.k)}</span>`).join('')}</div><h3>${s.t}</h3><small>${s.u} note friends · ${s.n.length} notes${s.lo?' · low keys too':''}</small><div class="st">${stars(S.best[s.id]||0)}</div></button>`).join('')}</div></div>`;
   }
   else if(S.mode==='songs'){
-    const s=song(),a=Math.max(0,S.idx-2),seg=s.n.slice(a,S.idx+6);
+    const s=song(),nar=innerWidth<600,a=Math.max(0,S.idx-(nar?1:2)),seg=s.n.slice(a,S.idx+(nar?4:6));
     v.innerHTML=`<div class="play"><div class="top"><button class="pill" id="back">‹ Songs</button><h2>${s.t}</h2><button class="pill w" id="listen">${demo?'■ Stop':'▶ Listen'}</button></div>
     <div class="mid"><div class="road">${seg.map((x,j)=>{const g=a+j;return`<div class="rn ${g<S.idx?'done':g===S.idx?'now':''}" id="r${g}"><div class="f">${face(x.k)}</div><span>${x.l}</span></div>`}).join('')}</div>${S.o.staff?`<div class="staff">${staff(s.n[S.idx]?.k??0)}</div>`:''}</div>
     <p class="msg" id="msg">${S.idx<s.n.length?`Play <b style="color:${NOTES[s.n[S.idx].k].c}">${NOTES[s.n[S.idx].k].a}</b> on your piano`:'You did it!'}</p><div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
@@ -298,13 +327,14 @@ function view(){
   glow();
 }
 function staff(k){
-  const g=11,b=78,y=b-(k-2)*g/2,c=NOTES[k].c,ln=[0,1,2,3,4].map(i=>`<line x1="6" x2="134" y1="${b-i*g}" y2="${b-i*g}" stroke="#2b2650" stroke-width="1.6"/>`).join('');
-  const led=k===0?`<line x1="52" x2="88" y1="${b+g}" y2="${b+g}" stroke="#2b2650" stroke-width="1.6"/>`:'';
-  return `<svg viewBox="0 0 140 110" aria-label="${NOTES[k].n} on the staff">${ln}${led}<text x="12" y="${b+3}" font-size="58" fill="#2b2650" font-family="serif">𝄞</text><line x1="${k>=6?62:79}" x2="${k>=6?62:79}" y1="${y}" y2="${k>=6?y+34:y-34}" stroke="${P}" stroke-width="2.4"/><ellipse cx="70" cy="${y}" rx="9.5" ry="7" transform="rotate(-20 70 ${y})" fill="${c}" stroke="${P}" stroke-width="2"/><text x="104" y="104" font-size="18" font-weight="700" fill="${dark(c,.62)}" font-family="Fredoka,sans-serif">${NOTES[k].n}</text></svg>`;
+  const g=11,b=78,st=k-MID,y=b-(st-2)*g/2,c=NOTES[k].c,L=(yy)=>`<line x1="52" x2="88" y1="${yy}" y2="${yy}" stroke="#2b2650" stroke-width="1.6"/>`,up=st<6;
+  const ln=[0,1,2,3,4].map(i=>`<line x1="6" x2="134" y1="${b-i*g}" y2="${b-i*g}" stroke="#2b2650" stroke-width="1.6"/>`).join('');
+  const led=(st<=0?L(b+g):'')+(st<=-2?L(b+2*g):'');
+  return `<svg viewBox="0 0 140 128" aria-label="${NOTES[k].n} on the staff">${ln}${led}<text x="12" y="${b+3}" font-size="58" fill="#2b2650" font-family="serif">𝄞</text><line x1="${up?79:62}" x2="${up?79:62}" y1="${y}" y2="${up?y-34:y+34}" stroke="${P}" stroke-width="2.4"/><ellipse cx="70" cy="${y}" rx="9.5" ry="7" transform="rotate(-20 70 ${y})" fill="${c}" stroke="${P}" stroke-width="2"/><text x="108" y="122" font-size="18" font-weight="700" fill="${dark(c,.62)}" font-family="Fredoka,sans-serif">${NOTES[k].n}</text></svg>`;
 }
 function dots(){const d=$('dots');if(d)d.innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<S.find.n?'y':''}"></i>`).join('')}
 function nextFind(){
-  const f=S.find;let t;do{t=Math.floor(Math.random()*S.lvl)}while(t===f.last&&S.lvl>1);f.t=f.last=t;f.wrong=0;
+  const f=S.find;let t;do{t=MID+Math.floor(Math.random()*S.lvl)}while(t===f.last&&S.lvl>1);f.t=f.last=t;f.wrong=0;
   const N=NOTES[t];$('bigf').classList.remove('yay');$('bigf').innerHTML=face(t);
   $('ask').innerHTML=`Find <span style="color:${N.c}">${N.a}</span> · ${N.n}`;$('msg').textContent='';say('Can you find '+N.a+'? '+N.n+'.');glow();
 }
@@ -324,7 +354,7 @@ function win(t,n){
   $('wint').textContent=t;$('winst').innerHTML=stars(n);$('win').hidden=false;$('more').textContent=S.mode==='find'?'Keep going':'More songs';
   say(['Hooray!','Amazing!','You did it!'][n-1]||'Hooray!');
   ['#ff3b3b','#ff8a1f','#ffc800','#2ecc55','#1fa2ff','#6b5cff','#d94cff'].forEach((c,j)=>{for(let q=0;q<6;q++){const e=document.createElement('i');e.className='cf';e.style.background=c;e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}});
-  [0,2,4,7].forEach((k,j)=>setTimeout(()=>tone(NOTES[k].f,.9),j*140));
+  [3,5,7,10].forEach((k,j)=>setTimeout(()=>tone(NOTES[k].f,.9),j*140));
 }
 function updTot(){$('tot').textContent=S.total}
 
@@ -332,6 +362,7 @@ function updTot(){$('tot').textContent=S.total}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ac();setMode(b.dataset.m)}});
 $('view').addEventListener('click',e=>{
   const c=e.target.closest('[data-s]');if(c){ac();S.song=c.dataset.s;S.idx=0;S.miss=0;view();say(song().t);return}
+  const cb=e.target.closest('[data-c]');if(cb){S.cat=cb.dataset.c;view();return}
   if(e.target.closest('#back')){demo=0;S.song=null;view();return}
   if(e.target.closest('#listen')){if(demo){demo=0;view()}else listen();return}
   const l=e.target.closest('[data-l]');if(l){S.lvl=+l.dataset.l;save();S.find.n=0;view();nextFind()}
@@ -344,7 +375,7 @@ $('close').onclick=()=>{$('set').hidden=true;view()};
 opts.forEach(o=>$('o-'+o).onchange=e=>{S.o[o]=e.target.checked;if(o==='mic'){S.o.mic=true;e.target.checked?startMic():stopMic()}save();applyOpts()});
 $('o-sens').oninput=e=>{S.o.sens=+e.target.value;save()};
 $('micbtn').onclick=()=>{ac();mic?stopMic():startMic()};
-$('go').onclick=()=>{ac();startMic()};
+$('go').onclick=()=>{ac();say('Hello! Let’s play the piano.');startMic()};
 $('nomic').onclick=()=>{ac();S.o.tap=true;save();applyOpts();$('hello').hidden=true};
 document.addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running')AC.resume()},true);
 $('reset').onclick=e=>{if(e.target.textContent==='Reset stars'){e.target.textContent='Tap again to reset';return}S.best={};S.total=0;save();updTot();e.target.textContent='Stars reset'};
@@ -362,7 +393,7 @@ function pitch(b,sr,gate){
   return[sr/T,r,c[p]/(c[0]*(m-p)/m)];
 }
 const PC={0:0,2:1,4:2,5:3,7:4,9:5,11:6};
-function noteOf(f){if(!(f>60&&f<2100))return null;const md=Math.round(69+12*Math.log2(f/440)),pc=((md%12)+12)%12;return pc in PC?(PC[pc]===0&&md>=72?7:PC[pc]):-2}
+function noteOf(f){if(!(f>60&&f<2100))return null;const md=Math.round(69+12*Math.log2(f/440)),pc=((md%12)+12)%12;if(!(pc in PC))return -2;const ex=NOTES.findIndex(N=>N.m===md);return ex>=0?ex:MID+PC[pc]}
 function micUI(t){$('micbtn').classList.toggle('live',!!mic);$('micl').textContent=t||(mic?'Listening':'Not listening');applyOpts()}
 async function startMic(){
   const hm=$('hmsg'),msg=$('micmsg');
@@ -371,12 +402,15 @@ async function startMic(){
     const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     const a=ac(),an=a.createAnalyser();an.fftSize=2048;a.createMediaStreamSource(s).connect(an);
     mic={s,an,buf:new Float32Array(2048),last:-1,run:0,held:false,pr:0,tick:0};
-    $('hello').hidden=true;micUI();loop();say('I’m listening! Play a note on your piano.');
+    s.getAudioTracks()[0].onended=lost;$('hello').hidden=true;micUI();loop();wake();
   }catch(e){
     const t=e&&e.name==='NotAllowedError'?'The microphone was blocked. On the iPad: Settings › Apps › Safari › Microphone › Allow, then reload this page.':'The microphone isn’t available on this page. Open Little Keys from its own web address in Safari (not inside the Claude app).';
     hm.textContent=t;msg.textContent=t;$('o-mic').checked=false;micUI();
   }
 }
+let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+function lost(){if(!mic)return;mic=null;micUI();$('hmsg').textContent='Listening stopped. Tap Start listening to carry on.';$('hello').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!mic)return;if(mic.s.getAudioTracks()[0].readyState==='ended')lost();else{wake();if(AC.state!=='running')AC.resume()}});
 function stopMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null}micUI()}
 function loop(){
   if(!mic)return;requestAnimationFrame(loop);if(++mic.tick%2)return;
@@ -400,7 +434,7 @@ function start(saved){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
   view();if(S.mode==='find')nextFind();
 }
-window.claude?.hot?.snapshot?.(()=>({mode:S.mode,song:S.song,idx:S.idx,miss:S.miss}));
+window.claude?.hot?.snapshot?.(()=>({mode:S.mode,song:S.song,idx:S.idx,miss:S.miss,cat:S.cat}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

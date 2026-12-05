@@ -111,6 +111,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .hello p{margin:0;font-size:18px;color:#4a4370}
 .mc{display:flex;justify-content:center}.mc svg{width:min(100%,320px);height:auto}
 .go{min-height:64px!important;font-size:24px!important;padding:0 32px!important}
+.err{margin:0;padding:12px 14px;border-radius:14px;background:#fff0ee;color:#9e1f17;font-size:16px;font-weight:600;text-align:left}
 .lnk{background:none;color:#6b6490;text-decoration:underline;min-height:44px;font-size:16px}
 /* overlays */
 .ov{position:fixed;inset:0;background:#120d3dcc;display:grid;place-items:center;z-index:5;padding:16px}
@@ -160,7 +161,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
   <p>Little Keys listens to your piano and lights up every note you play. Stand the iPad or iPhone on the music stand.</p>
   <p><b>Find Cat (middle C):</b> the white key just left of the two black keys, near the middle of the piano. On screen it has a red dot.</p>
   <button class="pill w go" id="go">Start listening</button>
-  <p class="note" id="hmsg"></p>
+  <p class="err" id="hmsg" role="alert" hidden></p>
   <button class="lnk" id="nomic">Use the screen keys instead</button>
 </div></div>
 
@@ -404,12 +405,17 @@ async function startMic(){
     mic={s,an,buf:new Float32Array(2048),last:-1,run:0,held:false,pr:0,tick:0};
     s.getAudioTracks()[0].onended=lost;$('hello').hidden=true;micUI();loop();wake();
   }catch(e){
-    const t=e&&e.name==='NotAllowedError'?'The microphone was blocked. On the iPad: Settings › Apps › Safari › Microphone › Allow, then reload this page.':'The microphone isn’t available on this page. Open Little Keys from its own web address in Safari (not inside the Claude app).';
-    hm.textContent=t;msg.textContent=t;$('o-mic').checked=false;micUI();
+    let framed=false;try{framed=window.self!==window.top}catch(x){framed=true}
+    const t=framed?'The microphone can’t be used while Little Keys is shown inside another page (like claude.ai). Open Little Keys from its own web address in Safari instead.'
+      :!window.isSecureContext||!navigator.mediaDevices?'The microphone needs a secure (https://) web address. Open Little Keys from its https:// link.'
+      :e&&e.name==='NotAllowedError'?'The microphone was blocked for this site. In Safari, tap the “aA” or page-settings button in the address bar › Website Settings › Microphone › Allow, then reload. Also check Settings › Apps › Safari › Microphone.'
+      :e&&e.name==='NotFoundError'?'No microphone was found on this device.'
+      :'The microphone couldn’t start ('+(e&&e.name||'unknown error')+'). Close other apps using the microphone and try again.';
+    hm.textContent=t;hm.hidden=false;msg.textContent=t;$('o-mic').checked=false;micUI();$('go').textContent='Try again';
   }
 }
 let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
-function lost(){if(!mic)return;mic=null;micUI();$('hmsg').textContent='Listening stopped. Tap Start listening to carry on.';$('hello').hidden=false}
+function lost(){if(!mic)return;mic=null;micUI();$('hmsg').textContent='Listening stopped. Tap Start listening to carry on.';$('hmsg').hidden=false;$('hello').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!mic)return;if(mic.s.getAudioTracks()[0].readyState==='ended')lost();else{wake();if(AC.state!=='running')AC.resume()}});
 function stopMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null}micUI()}
 function loop(){

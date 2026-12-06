@@ -163,6 +163,15 @@ nav button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--
 @media(max-width:360px){h1 .ttl{display:none}.top h2{font-size:18px}}
 @media(max-height:500px){:root{--kb:clamp(120px,38vh,200px)}header{flex-wrap:nowrap;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:2px;gap:8px}h1 .ttl,.mic span{display:none}h1{font-size:20px}nav{margin-inline:auto}nav button{padding:0 14px;font-size:16px}.tot{font-size:17px}nav{padding:3px}nav button,.pill,.chips button,.mic,.tot,.gear{min-height:38px}.gear{width:38px;height:38px}#stage{padding:4px 12px}.top h2{font-size:18px}.rn{width:clamp(34px,5vw,50px)}.rn.now{width:clamp(58px,9vw,84px)}.rn span{font-size:13px}.rn.now span{font-size:18px}.staff{display:none}.msg{font-size:15px;min-height:1.2em}.bar{height:8px}.play{gap:2px}.big{width:clamp(50px,17vh,90px)}.free h2,.find h2{font-size:24px}.find{gap:2px}.free p{font-size:15px;margin-top:4px}.dots i{width:10px;height:10px}#kb{padding-top:8px}.wk{padding-bottom:6px}.stk{width:min(70%,40px)}.ltr{font-size:15px}.box{padding:14px;gap:8px;border-radius:20px}.box h2{font-size:24px}.hello .mc{display:none}.hello p{font-size:15px}.go{min-height:52px!important;font-size:20px!important}.box .st svg{width:44px;height:44px}.opt{min-height:40px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* warm ups: hand and finger numbers */
+.hand{width:clamp(130px,22vw,230px);flex:none;background:#fff;border-radius:18px;padding:8px 10px;box-shadow:0 3px 0 var(--sh)}
+.hand svg{width:100%;height:auto;display:block}
+.wk[data-fg]::after{content:attr(data-fg);position:absolute;top:6px;left:50%;translate:-50% 0;width:clamp(20px,3.2vw,32px);height:auto;box-shadow:none;box-sizing:border-box;aspect-ratio:1;border-radius:50%;background:#fff;color:var(--d);border:3px solid var(--c);font-weight:700;font-size:clamp(12px,2vw,19px);display:grid;place-items:center;z-index:2}
+
+.rn.fng span{font-size:20px;font-weight:700;color:var(--ink)}.rn.fng.now span{font-size:clamp(26px,3.6vw,36px)}
+.an .fb1{width:calc(var(--s)*.55);aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:calc(var(--s)*.38);border:2px solid var(--c)}
+@media(max-width:600px){.hand{width:clamp(100px,30vw,150px);padding:4px 6px}}
+@media(max-height:500px){.hand{width:clamp(90px,16vw,140px);padding:2px 6px}}
 /* play along */
 .sty{display:flex;gap:4px;background:#0001;padding:4px;border-radius:999px;margin-left:auto}
 .sty button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;font-size:16px;background:none;color:var(--ink)}
@@ -251,11 +260,29 @@ const NOTES=[
 const MID=3,W=NOTES.length;
 const BLACK=[0,1,3,4,6,7,8].map(k=>({after:k,f:NOTES[k].f*Math.pow(2,1/12)}));
 const IDX={G3:0,A3:1,B3:2,C:3,D:4,E:5,F:6,G:7,A:8,B:9,C5:10};
-const CATS=[['all','All songs'],['first','First songs'],['rhymes','Nursery rhymes'],['xmas','Christmas']];
+const CATS=[['all','All songs'],['warm','Warm ups'],['first','First songs'],['rhymes','Nursery rhymes'],['xmas','Christmas']];
 /* Melodies from published scores: Wikipedia (Twinkle, Row, Hot Cross Buns, Baa Baa, London Bridge, Frere Jacques, Five Little Ducks,
    Itsy Bitsy, Wheels on the Bus, Rain Rain, Pop Goes the Weasel, Happy Birthday), noobnotes.net (Santa Claus, Up on the Housetop),
    keyloro.app (Jolly Old Saint Nicholas). Transposed to C; a lyric of ~ means the note continues the syllable before it. */
-const SONGS=[
+/* Warm ups: finger numbers 1 (thumb) to 5 (pinky). rc = right hand, thumb on middle C; lc = left hand, thumb on middle C; rg = right hand, thumb on G */
+const FG={rc:{3:1,4:2,5:3,6:4,7:5},lc:{3:1,2:2,1:3,0:4},rg:{7:1,8:2,9:3,10:4}};
+const POS={rc:'Right hand · thumb on Cat',lc:'Left hand · thumb on Cat',rg:'Right hand · thumb on Giraffe'};
+const WARM=[
+ ['w1','Meet your fingers','rc','C D E F G:2','Your thumb is number 1 and your pinky is number 5. Put your right thumb on Cat, middle C.'],
+ ['w2','Walk up the stairs','rc','C D E F G:2 C D E F G:2','Walk your fingers up, one key at a time.'],
+ ['w3','Walk down the stairs','rc','G F E D C:2 G F E D C:2','Start with your pinky on Giraffe and walk down.'],
+ ['w4','Up and down the hill','rc','C D E F G F E D C:2','Up the hill and back down again.'],
+ ['w5','Thumb and pinky','rc','C G C G C G C:2','Just finger 1 and finger 5. Keep the others resting.'],
+ ['w6','Double steps','rc','C C D D E E F F G:2 G F F E E D D C:2','Play every key twice.'],
+ ['w7','Skipping stones','rc','C E G E C:2 C E G E C:2','Skip a key each time: fingers 1, 3 and 5.'],
+ ['w8','Next door neighbours','rc','C D C:2 D E D:2 E F E:2 F G F:2 E D C:2','Two fingers take turns.'],
+ ['w9','Left hand hello','lc','C B3 A3 G3 A3 B3 C:2','Now the left hand! Left thumb on Cat, middle C.'],
+ ['w10','Left hand stairs','lc','C B3 A3 G3:2 G3 A3 B3 C:2','Left hand walks down, then back up.'],
+ ['w11','Move up to Giraffe','rg','G A B C5 B A G:2','Slide your right thumb up to Giraffe.'],
+ ['w12','Find all the Cats','','C C5 C C5 C:2','There are two Cats! Middle C and high C.'],
+ ['w13','Find all the Giraffes','','G3 G G3 G G3:2','Low Giraffe and high Giraffe.']
+].map(([id,t,pos,n,tip])=>({id,c:'warm',t,pos,tip,s:n.split(' ').map(x=>{const[k,d]=x.split(':');const i=IDX[k];return k+':'+(pos?FG[pos][i]:'~')+(d?':'+d:'')}).join(' ')}));
+const SONGS=[...WARM,
  {id:'buns',c:'first',t:'Hot Cross Buns',s:'E:Hot D:cross C:buns:2 E:Hot D:cross C:buns:2 C:One:.5 C:a:.5 C:pen:.5 C:ny:.5 D:two:.5 D:a:.5 D:pen:.5 D:ny:.5 E:Hot D:cross C:buns:2'},
  {id:'mary',c:'first',t:'Mary Had a Little Lamb',s:'E:Ma D:ry C:had D:a E:lit E:tle E:lamb:2 D:lit D:tle D:lamb:2 E:lit G:tle G:lamb:2 E:Ma D:ry C:had D:a E:lit E:tle E:lamb E:its D:fleece D:was E:white D:as C:snow:2'},
  {id:'rain',c:'first',t:'Rain, Rain, Go Away',s:'G:Rain E:rain G:go:.5 G:a:.5 E:way:2 G:come:.5 G:a:.5 E:gain:.5 A:an:.5 G:o:.5 G:ther:.5 E:day:2 F:all:.5 F:the:.5 D:chil:.5 D:dren:.5 F:want:.5 F:to:.5 D:play:2 G:Rain:.5 F:~:.5 E:rain:.5 D:~:.5 E:go:.5 C:a:.5 C:way:2'},
@@ -275,7 +302,7 @@ const SONGS=[
  {id:'jolly',c:'xmas',t:'Jolly Old Saint Nicholas',s:'E:Jol E:ly E:old E:Saint D:Ni D:cho D:las:2 C:lean C:your C:ear C:this E:way:4 A3:Don’t A3:you A3:tell A3:a G3:sin G3:gle C:soul:2 B3:what C:I’m D:go E:ing~to D:say:4 E:Christ E:mas E:Eve E:is D:com D:ing D:soon:2 C:now C:you C:dear C:old E:man:4 A3:Whis A3:per A3:what A3:you’ll G3:bring G3:to C:me:2 D:tell C:me D:if E:you C:can:4'},
  {id:'housetop',c:'xmas',t:'Up on the Housetop',s:'G:Up:.5 G:on:.5 A:the G:house:.5 E:top:.5 C:rein:.5 E:deer:.5 G:pause:2 A:Out:.5 A:jumps:.5 G:good E:old D:San:.5 G:ta:.5 G:Claus:2 G:Down:.5 G:through:.5 A:the:.5 G:chim:.5 E:ney:.5 D:with:.5 C:lots:.5 E:of:.5 G:toys:2 A:All:.5 A:for:.5 A:the G:lit:.5 G:tle:.5 E:ones D:Christ:.5 G:mas:.5 C:joys:2 F:Ho F:ho A:ho! G:Who:.5 G:would:.25 G:n’t:.25 E:go?:2 D:Ho F:ho F:ho! E:Who:.5 G:would:.25 G:n’t:.25 C:go?:.5 E:~:1.5 G:Up:.5 G:on:.5 A:the G:house:.5 E:top:.5 F:click G:click A:click!:2 G:Down:.5 G:through:.5 A:the G:chim:.5 E:ney:.5 E:with D:good G:Saint C:Nick!:2'},
  {id:'santa',c:'xmas',t:'Santa Claus Is Coming to Town',s:'G::.5 E::.5 F::.5 G G G::.5 A::.5 B::.5 C5 C5:2 E::.5 F::.5 G G:2 G::.5 A::.5 G::.5 F F:2 E:San:.5 G:ta:.5 C:Claus E:is D:com:.5 F:ing:.5 B3:to C:town:3 G::.5 E::.5 F::.5 G G G::.5 A::.5 B::.5 C5 C5:2 E::.5 F::.5 G G:2 G::.5 A::.5 G::.5 F F:2 E:San:.5 G:ta:.5 C:Claus E:is D:com:.5 F:ing:.5 B3:to C:town:3'}
-].map(s=>({...s,n:s.s.split(' ').map(t=>{const[k,l,d]=t.split(':');const i=IDX[k];if(i===undefined)throw new Error(s.id+' '+t);return{k:i,l:l==='~'?'·':(l||NOTES[i].a),d:+d||1}})}));
+].map(s=>({...s,n:s.s.split(' ').map(t=>{const[k,l,d]=t.split(':');const i=IDX[k];if(i===undefined)throw new Error(s.id+' '+t);return{k:i,l:l==='~'?(s.c==='warm'?NOTES[i].a:'·'):(l||NOTES[i].a),d:+d||1}})}));
 SONGS.forEach(s=>{s.u=new Set(s.n.map(x=>NOTES[x.k].n)).size;s.lo=s.n.some(x=>x.k<MID)});
 const same=(i,j)=>NOTES[i].n===NOTES[j].n;
 
@@ -341,7 +368,7 @@ function target(){
   if(S.mode==='find'&&S.find.wrong>0)return S.find.t;
   return -1;
 }
-function glow(){const t=target();document.querySelectorAll('.wk').forEach((k,i)=>k.classList.toggle('tgt',i===t))}
+function glow(){const t=target(),s=S.mode==='songs'&&S.song!=null?song():null,fg=s&&s.pos?FG[s.pos]:{};document.querySelectorAll('.wk').forEach((k,i)=>{k.classList.toggle('tgt',i===t);if(fg[i])k.dataset.fg=fg[i];else delete k.dataset.fg})}
 
 /* press logic */
 function press(i,mic){
@@ -379,7 +406,7 @@ function view(){
   stopAlong();const v=$('view');
   if(S.mode==='play'){v.innerHTML=`<div class="free"><h2 id="lastn">Play any white key to meet a friend!</h2><p>Cat, Dog, Elephant, Frog, Giraffe, Ant, Bear… then Cat again. The red dot is middle C.</p><p class="msg" id="msg"></p></div>`}
   else if(S.mode==='songs'&&S.song==null){
-    v.innerHTML=`<div class="songs"><div class="chips cats">${CATS.map(([c,l])=>`<button data-c="${c}" aria-pressed="${(S.cat||'all')===c}">${l}</button>`).join('')}</div><div class="list">${SONGS.filter(s=>(S.cat||'all')==='all'||s.c===S.cat).map(s=>`<button class="card" data-s="${s.id}"><div class="row">${s.n.slice(0,6).map(x=>`<span class="f">${face(x.k)}</span>`).join('')}</div><h3>${s.t}</h3><small>${s.u} note friends · ${s.n.length} notes${s.lo?' · low keys too':''}</small><div class="st">${stars(S.best[s.id]||0)}</div></button>`).join('')}</div></div>`;
+    v.innerHTML=`<div class="songs"><div class="chips cats">${CATS.map(([c,l])=>`<button data-c="${c}" aria-pressed="${(S.cat||'all')===c}">${l}</button>`).join('')}</div><div class="list">${SONGS.filter(s=>(S.cat||'all')==='all'||s.c===S.cat).map(s=>`<button class="card" data-s="${s.id}"><div class="row">${s.n.slice(0,6).map(x=>`<span class="f">${face(x.k)}</span>`).join('')}</div><h3>${s.t}</h3><small>${s.c==='warm'?(POS[s.pos]||'Find the keys')+' · '+s.n.length+' notes':`${s.u} note friends · ${s.n.length} notes${s.lo?' · low keys too':''}`}</small><div class="st">${stars(S.best[s.id]||0)}</div></button>`).join('')}</div></div>`;
   }
   else if(S.mode==='songs'&&S.style==='along'){
     const s=song();
@@ -391,14 +418,23 @@ function view(){
   else if(S.mode==='songs'){
     const s=song(),nar=innerWidth<600,a=Math.max(0,S.idx-(nar?1:2)),seg=s.n.slice(a,S.idx+(nar?4:6));
     v.innerHTML=`<div class="play"><div class="top"><button class="pill" id="back">‹ Songs</button><h2>${s.t}</h2><button class="pill w" id="listen">${demo?'■ Stop':'▶ Listen'}</button>${styleSw()}</div>
-    <div class="mid"><div class="road">${seg.map((x,j)=>{const g=a+j;return`<div class="rn ${g<S.idx?'done':g===S.idx?'now':''}" id="r${g}"><div class="f">${face(x.k)}</div><span>${x.l}</span></div>`}).join('')}</div>${S.o.staff?`<div class="staff">${staff(s.n[S.idx]?.k??0)}</div>`:''}</div>
-    <p class="msg" id="msg">${S.idx<s.n.length?`Play <b class="nm" style="background:${NOTES[s.n[S.idx].k].c}">${NOTES[s.n[S.idx].k].a}</b> on your piano`:'You did it!'}</p><div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
+    <div class="mid"><div class="road">${seg.map((x,j)=>{const g=a+j;return`<div class="rn ${g<S.idx?'done':g===S.idx?'now':''}${s.pos?' fng':''}" id="r${g}"><div class="f">${face(x.k)}</div><span>${x.l}</span></div>`}).join('')}</div>${s.pos?`<div class="hand">${handSvg(s.pos,s.n[S.idx]?.k)}</div>`:S.o.staff?`<div class="staff">${staff(s.n[S.idx]?.k??0)}</div>`:''}</div>
+    <p class="msg" id="msg">${S.idx<s.n.length?`Play <b class="nm" style="background:${NOTES[s.n[S.idx].k].c}">${NOTES[s.n[S.idx].k].a}</b> ${s.pos?'with finger '+FG[s.pos][s.n[S.idx].k]:'on your piano'}`:'You did it!'}</p><div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
   }
   else if(S.mode==='find'){
     v.innerHTML=`<div class="find"><div class="chips">${[[3,'Cat Dog Elephant'],[5,'+ Frog Giraffe'],[7,'All friends']].map(([n,l])=>`<button data-l="${n}" aria-pressed="${S.lvl===n}">${l}</button>`).join('')}</div>
     <div class="big f" id="bigf"></div><h2 id="ask">&nbsp;</h2><div class="dots" id="dots"></div><p class="msg" id="msg"></p></div>`;dots();
   }
   glow();
+}
+function handSvg(pos,cur){
+  const fg=FG[pos],ks=Object.keys(fg).map(Number).sort((a,b)=>a-b),n=ks.length,W=n*44+8,left=pos==='lc';
+  const tops={1:78,2:30,3:20,4:28,5:46},keys=ks.map((k,j)=>`<rect x="${4+j*44}" y="96" width="42" height="74" rx="7" fill="#fff" stroke="#e7c9c3" stroke-width="2"/><circle cx="${25+j*44}" cy="156" r="9" fill="${NOTES[k].c}"/>`).join('');
+  const sk='#f6cdb0',sd='#dba183';
+  const fingers=ks.map((k,j)=>{const f=fg[k],cx=25+j*44,on=k===cur,ty=tops[f],w=f===1?24:f===5?20:22,ang=f===1?(left?-14:14):0,c=NOTES[k].c;
+    return`<g transform="rotate(${ang} ${cx} 140)"><rect x="${cx-w/2}" y="${ty}" width="${w}" height="${150-ty}" rx="${w/2}" fill="${on?`color-mix(in srgb,${c} 35%,${sk})`:sk}" stroke="${on?c:sd}" stroke-width="${on?4:2}"/>
+    <circle cx="${cx}" cy="${ty+15}" r="11" fill="${on?c:'#fff'}" stroke="${on?'#fff':sd}" stroke-width="2"/><text x="${cx}" y="${ty+20.5}" text-anchor="middle" font-size="15" font-weight="700" font-family="Fredoka,sans-serif" fill="${on?'#fff':'#7a4a3a'}">${f}</text></g>`}).join('');
+  return`<svg viewBox="0 0 ${W} 200" aria-label="Finger ${fg[cur]||''}">${keys}<rect x="${left?2:12}" y="128" width="${W-14}" height="72" rx="30" fill="${sk}" stroke="${sd}" stroke-width="2"/>${fingers}<text x="${W/2}" y="186" text-anchor="middle" font-size="15" font-weight="700" font-family="Fredoka,sans-serif" fill="#7a4a3a">${left?'Left hand':'Right hand'}</text></svg>`;
 }
 function staff(k){
   const g=11,b=78,st=k-MID,y=b-(st-2)*g/2,c=NOTES[k].c,L=(yy)=>`<line x1="52" x2="88" y1="${yy}" y2="${yy}" stroke="#2b2650" stroke-width="1.6"/>`,up=st<6;
@@ -436,7 +472,7 @@ function prepAlong(){
   A.sz=sz;A.ppb=ppb;A.hx=Math.round(W*.2);A.top=6;A.span=Math.max(0,H-sz-12-(lyr?20:0));ln.classList.toggle('nolyr',!lyr);
   $('hitl').style.left=A.hx+'px';$('hitl').style.setProperty('--s',sz+'px');
   ln.insertAdjacentHTML('beforeend',A.notes.map((n,j)=>{const N=NOTES[n.k],fr=hi>lo?(hi-n.k)/(hi-lo):.5,y=`calc(6px + (100% - ${sz+12+(lyr?20:0)}px) * ${fr.toFixed(3)})`,w=Math.max(sz,n.d*A.ppb-8);
-    return`<div class="an" id="an${j}" style="--s:${sz}px;--c:${N.c};--d:${dark(N.c,.6)};width:${w}px;top:${y}"><div class="in"><span class="f">${face(n.k)}</span>${w>sz*1.6?`<b>${N.n}</b>`:''}</div><i>${s.n[j].l}</i></div>`}).join(''));
+    return`<div class="an" id="an${j}" style="--s:${sz}px;--c:${N.c};--d:${dark(N.c,.6)};width:${w}px;top:${y}"><div class="in"><span class="f">${face(n.k)}</span>${s.pos?`<b class="fb1">${FG[s.pos][n.k]}</b>`:w>sz*1.6?`<b>${N.n}</b>`:''}</div><i>${s.n[j].l}</i></div>`}).join(''));
   A.notes.forEach((n,j)=>n.el=$('an'+j));
   drawAlong(-3);
 }
@@ -488,7 +524,7 @@ function updTot(){$('tot').textContent=S.total}
 /* events */
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ac();setMode(b.dataset.m)}});
 $('view').addEventListener('click',e=>{
-  const c=e.target.closest('[data-s]');if(c){ac();S.song=c.dataset.s;S.idx=0;S.miss=0;view();say(song().t);return}
+  const c=e.target.closest('[data-s]');if(c){ac();S.song=c.dataset.s;S.idx=0;S.miss=0;view();say(song().tip?song().t+'. '+song().tip:song().t);return}
   const cb=e.target.closest('[data-c]');if(cb){S.cat=cb.dataset.c;view();return}
   if(e.target.closest('#back')){demo=0;S.song=null;view();return}
   const sw=e.target.closest('[data-sty]');if(sw){demo=0;S.style=sw.dataset.sty;save();view();return}

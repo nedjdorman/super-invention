@@ -172,6 +172,12 @@ nav button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--
 .an .fb1{width:calc(var(--s)*.55);aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:calc(var(--s)*.38);border:2px solid var(--c)}
 @media(max-width:600px){.hand{width:clamp(100px,30vw,150px);padding:4px 6px}}
 @media(max-height:500px){.hand{width:clamp(90px,16vw,140px);padding:2px 6px}}
+.sheet{flex:1;min-width:0;max-width:820px;height:100%;max-height:420px;position:relative;background:#fff;border-radius:22px;padding:8px 12px 4px;box-shadow:0 3px 0 var(--sh);align-self:center;box-sizing:border-box}
+.sheet svg{width:100%;height:100%;display:block}
+#stage{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}#view,.play{min-height:0}
+.play:has(.sheet) .mid{min-height:0;height:100%;overflow:hidden;align-items:stretch}.play:has(.sheet) .mid>*{align-self:center}.play:has(.sheet) .mid>.sheet{align-self:stretch;height:auto}
+.sheet .bob{animation:hop .9s ease-in-out infinite}
+.sheet .pg{position:absolute;bottom:6px;right:14px;font-weight:700;font-size:15px;color:var(--soft)}
 /* play along */
 .sty{display:flex;gap:4px;background:#0001;padding:4px;border-radius:999px;margin-left:auto}
 .sty button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;font-size:16px;background:none;color:var(--ink)}
@@ -200,6 +206,7 @@ nav button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--
 .top h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:700px){.sty{order:3;width:100%;margin:0}.sty button{flex:1}.top h2{font-size:20px}
  .ctl{gap:6px}.ctl .chips{flex-wrap:nowrap}.ctl .chips button{min-height:40px;padding:0 10px;font-size:15px}.pill.gob{font-size:18px;padding:0 20px;min-height:44px}}
+@media(max-height:500px){.play:has(.sheet) .msg{display:none}}
 @media(max-height:560px){.an i{display:none}.play.al .msg{display:none}.ctl .chips button{min-height:36px;font-size:14px;padding:0 10px}.pill.gob{min-height:38px}.sty button{min-height:36px;padding:0 10px;font-size:14px}}
 </style>
 </head>
@@ -418,7 +425,7 @@ function view(){
   else if(S.mode==='songs'){
     const s=song(),nar=innerWidth<600,a=Math.max(0,S.idx-(nar?1:2)),seg=s.n.slice(a,S.idx+(nar?4:6));
     v.innerHTML=`<div class="play"><div class="top"><button class="pill" id="back">‹ Songs</button><h2>${s.t}</h2><button class="pill w" id="listen">${demo?'■ Stop':'▶ Listen'}</button>${styleSw()}</div>
-    <div class="mid"><div class="road">${seg.map((x,j)=>{const g=a+j;return`<div class="rn ${g<S.idx?'done':g===S.idx?'now':''}${s.pos?' fng':''}" id="r${g}"><div class="f">${face(x.k)}</div><span>${x.l}</span></div>`}).join('')}</div>${s.pos?`<div class="hand">${handSvg(s.pos,s.n[S.idx]?.k)}</div>`:S.o.staff?`<div class="staff">${staff(s.n[S.idx]?.k??0)}</div>`:''}</div>
+    <div class="mid">${S.style==='read'?`<div class="sheet">${sheet(s,S.idx)}</div>`:`<div class="road">${seg.map((x,j)=>{const g=a+j;return`<div class="rn ${g<S.idx?'done':g===S.idx?'now':''}${s.pos?' fng':''}" id="r${g}"><div class="f">${face(x.k)}</div><span>${x.l}</span></div>`}).join('')}</div>`}${s.pos?`<div class="hand">${handSvg(s.pos,s.n[S.idx]?.k)}</div>`:S.o.staff&&S.style!=='read'?`<div class="staff">${staff(s.n[S.idx]?.k??0)}</div>`:''}</div>
     <p class="msg" id="msg">${S.idx<s.n.length?`Play <b class="nm" style="background:${NOTES[s.n[S.idx].k].c}">${NOTES[s.n[S.idx].k].a}</b> ${s.pos?'with finger '+FG[s.pos][s.n[S.idx].k]:'on your piano'}`:'You did it!'}</p><div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
   }
   else if(S.mode==='find'){
@@ -426,6 +433,23 @@ function view(){
     <div class="big f" id="bigf"></div><h2 id="ask">&nbsp;</h2><div class="dots" id="dots"></div><p class="msg" id="msg"></p></div>`;dots();
   }
   glow();
+}
+/* Read music: a page of real notation, coloured note heads, finger numbers above, letters below */
+function sheet(s,idx){
+  const short=innerHeight<500,per=innerWidth<600?5:8,pg=Math.floor(Math.min(idx,s.n.length-1)/per),pages=Math.ceil(s.n.length/per),ns=s.n.slice(pg*per,pg*per+per);
+  const g=16,b=150,X0=92,sp=78,W=X0+per*sp+10,ln=[0,1,2,3,4].map(i=>`<line x1="8" x2="${W-6}" y1="${b-i*g}" y2="${b-i*g}" stroke="#3b1d2a" stroke-width="2"/>`).join('');
+  let out='';
+  ns.forEach((x,j)=>{const gi=pg*per+j,k=x.k,st=k-5,y=b-st*g/2,cx=X0+j*sp+sp/2,N=NOTES[k],now=gi===idx,done=gi<idx,d=x.d,op=done?.35:1;
+    let L='';for(let ly=b+g;ly<=y+.1;ly+=g)L+=`<line x1="${cx-17}" x2="${cx+17}" y1="${ly}" y2="${ly}" stroke="#3b1d2a" stroke-width="2"/>`;
+    const hollow=d>=2,up=st<4,sx=up?cx+10.5:cx-10.5,sy2=up?y-54:y+54,fl=d<=.25?2:d<1&&d!==.75?1:d===.75?1:0,dot=[.75,1.5,3].includes(d);
+    let stem=d>=4?'':`<line x1="${sx}" x2="${sx}" y1="${y}" y2="${sy2}" stroke="#3b1d2a" stroke-width="2.6"/>`;
+    for(let q=0;q<fl;q++){const fy=sy2+(up?q*12:-q*12);stem+=`<path d="M${sx} ${fy}q${up?16:16} ${up?14:-14} 10 ${up?34:-34}q2 ${up?-18:18} -10 ${up?-24:24}" fill="#3b1d2a"/>`}
+    out+=`<g opacity="${op}">${now?`<circle cx="${cx}" cy="${y}" r="26" fill="${N.c}" opacity=".18"/><path d="M${cx-11} ${y-46-(up?40:0)}h22l-11 14z" fill="${N.c}" class="bob"/>`:''}${L}${stem}
+      <ellipse cx="${cx}" cy="${y}" rx="11.5" ry="8.5" transform="rotate(-20 ${cx} ${y})" fill="${hollow?'#fff':N.c}" stroke="${hollow?N.c:'#3b1d2a'}" stroke-width="${hollow?4.5:1.6}"/>${dot?`<circle cx="${cx+19}" cy="${y-(st%2?0:5)}" r="3.2" fill="#3b1d2a"/>`:''}
+      ${s.pos?`<circle cx="${cx}" cy="22" r="15" fill="${now?N.c:'#fff'}" stroke="${N.c}" stroke-width="3"/><text x="${cx}" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="${now?'#fff':dark(N.c,.6)}" font-family="Fredoka,sans-serif">${FG[s.pos][k]}</text>`:''}
+      ${S.o.letters?`<text x="${cx}" y="${b+68}" text-anchor="middle" font-size="22" font-weight="700" fill="${dark(N.c,.62)}" font-family="Fredoka,sans-serif">${N.n}</text>`:''}
+      ${s.c!=='warm'&&!short?`<text x="${cx}" y="${b+90}" text-anchor="middle" font-size="15" fill="#8a5b68" font-family="Fredoka,sans-serif">${x.l}</text>`:''}</g>`});
+  return`<svg viewBox="0 ${s.pos?0:50} ${W} ${b+(short||s.c==='warm'?76:98)-(s.pos?0:50)}" aria-label="Music, page ${pg+1} of ${pages}">${ln}<text x="14" y="${b+14}" font-size="88" fill="#3b1d2a" font-family="serif">𝄞</text>${out}</svg><span class="pg">${pg+1}/${pages}</span>`;
 }
 function handSvg(pos,cur){
   const fg=FG[pos],ks=Object.keys(fg).map(Number).sort((a,b)=>a-b),n=ks.length,W=n*44+8,left=pos==='lc';
@@ -458,7 +482,7 @@ async function listen(){
 }
 /* play along: notes slide to the line in time with the music */
 const SPEEDS=[[.5,'🐢 Slow'],[.75,'🐇 Medium'],[1,'🚀 Full speed']];
-const styleSw=()=>`<div class="sty">${[['step','Step by step'],['along','Play along']].map(([k,l])=>`<button data-sty="${k}" aria-pressed="${S.style===k}">${l}</button>`).join('')}</div>`;
+const styleSw=()=>`<div class="sty">${[['step','Step by step'],['read','Read music'],['along','Play along']].map(([k,l])=>`<button data-sty="${k}" aria-pressed="${S.style===k}">${l}</button>`).join('')}</div>`;
 let A=null;window.LK={get A(){return A}};
 function sched(f,at,dur,vol,piano){
   try{const a=ac(),g=a.createGain(),t=Math.max(a.currentTime,at);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(M);

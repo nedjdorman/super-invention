@@ -331,13 +331,13 @@ const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.
 const stars=(n,of=3)=>Array.from({length:of},(_,i)=>star(i<n)).join('');
 
 /* state */
-const DEF={mode:'play',song:null,idx:0,miss:0,lvl:3,find:{t:-1,n:0,wrong:0},best:{},total:0,style:'step',speed:.5,tune:true,o:{letters:true,animals:true,kstaff:true,voice:true,staff:true,mic:true,tap:false,sens:2}};
+const DEF={mode:'play',song:null,idx:0,miss:0,lvl:3,find:{t:-1,n:0,wrong:0},best:{},total:0,sec:0,secDone:{},style:'step',speed:.5,tune:true,o:{letters:true,animals:true,kstaff:true,voice:true,staff:true,mic:true,tap:false,sens:2}};
 let S;
 function load(saved){
   let st={};try{st=JSON.parse(localStorage.getItem('littlekeys')||'{}')}catch(e){}
   S={...DEF,cat:'all',...st,...saved,o:{...DEF.o,...st.o,...(saved&&saved.o)},find:{...DEF.find}};
 }
-function save(){try{localStorage.setItem('littlekeys',JSON.stringify({best:S.best,total:S.total,o:{...S.o,mic:true},lvl:S.lvl,cat:S.cat,style:S.style,speed:S.speed,tune:S.tune}))}catch(e){}}
+function save(){try{localStorage.setItem('littlekeys',JSON.stringify({best:S.best,total:S.total,o:{...S.o,mic:true},lvl:S.lvl,sec:S.sec,secDone:S.secDone,cat:S.cat,style:S.style,speed:S.speed,tune:S.tune}))}catch(e){}}
 const $=id=>document.getElementById(id);
 
 /* audio */
@@ -350,7 +350,7 @@ function tone(f,dur=1.5){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.008);g.gain.exponentialRampToValueAtTime(.12,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(M);
   [[1,'triangle',1],[2,'sine',.3],[3,'sine',.1],[4,'sine',.05]].forEach(([m,ty,v])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+dur+.05)});}catch(e){}
 }
-function say(t){if(!S.o.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1.25;hush(900+t.length*90);u.onend=()=>{quiet=performance.now()+250};speechSynthesis.speak(u)}catch(e){}}
+function say(t){if(!S.o.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.pitch=1.25;hush(900+t.length*90);u.onend=()=>{quiet=performance.now()+250;if(AC&&AC.state!=='running')AC.resume().catch(()=>{})};speechSynthesis.speak(u)}catch(e){}}
 
 /* keyboard */
 function kstaff(k){const g=6,b=30,st=k-MID,y=b-(st-2)*g/2,ln=[0,1,2,3,4].map(i=>`<line x1="2" x2="38" y1="${b-i*g}" y2="${b-i*g}" stroke="#3b1d2a" stroke-width="1"/>`).join(''),L=yy=>`<line x1="12" x2="28" y1="${yy}" y2="${yy}" stroke="#3b1d2a" stroke-width="1"/>`;
@@ -392,8 +392,8 @@ function press(i,mic){
   }
   if(S.mode==='find'){
     const f=S.find;if(f.t<0)return;
-    if(same(i,f.t)){f.n++;S.total++;save();const N=NOTES[f.t];say('Yes! '+N.a+'. '+N.n+'!');$('msg').textContent='Yes! That’s '+N.a+'!';$('bigf').classList.add('yay');f.t=-1;f.wrong=0;glow();dots();updTot();
-      setTimeout(()=>{if(S.mode!=='find')return;if(f.n>=10){f.n=0;win('You found 10 notes!',3)}else nextFind()},1100)}
+    if(same(i,f.t)){f.n++;S.total++;save();const N=NOTES[f.t];chime();$('msg').textContent='Yes! That’s '+N.a+'!';$('bigf').classList.add('yay');f.t=-1;f.wrong=0;glow();dots();updTot();
+      setTimeout(()=>{if(S.mode!=='find')return;if(f.n>=10)secDone();else nextFind()},900)}
     else{f.wrong++;$('msg').textContent='That’s '+NOTES[i].a+'. Look for the glowing key!';glow()}
   }
 }
@@ -429,7 +429,7 @@ function view(){
     <p class="msg" id="msg">${S.idx<s.n.length?`Play <b class="nm" style="background:${NOTES[s.n[S.idx].k].c}">${NOTES[s.n[S.idx].k].a}</b> ${s.pos?'with finger '+FG[s.pos][s.n[S.idx].k]:'on your piano'}`:'You did it!'}</p><div class="bar"><i style="width:${S.idx/s.n.length*100}%"></i></div></div>`;
   }
   else if(S.mode==='find'){
-    v.innerHTML=`<div class="find"><div class="chips">${[[3,'Cat Dog Elephant'],[5,'+ Frog Giraffe'],[7,'All friends']].map(([n,l])=>`<button data-l="${n}" aria-pressed="${S.lvl===n}">${l}</button>`).join('')}</div>
+    v.innerHTML=`<div class="find"><div class="chips cats secs">${SECS.map(([l],j)=>`<button data-sec="${j}" aria-pressed="${S.sec===j}">${S.secDone[j]?'⭐ ':''}${j+1}. ${l}</button>`).join('')}</div>
     <div class="big f" id="bigf"></div><h2 id="ask">&nbsp;</h2><div class="dots" id="dots"></div><p class="msg" id="msg"></p></div>`;dots();
   }
   glow();
@@ -467,10 +467,19 @@ function staff(k){
   return `<svg viewBox="0 0 140 128" aria-label="${NOTES[k].n} on the staff">${ln}${led}<text x="12" y="${b+3}" font-size="58" fill="#2b2650" font-family="serif">𝄞</text><line x1="${up?79:62}" x2="${up?79:62}" y1="${y}" y2="${up?y-34:y+34}" stroke="${P}" stroke-width="2.4"/><ellipse cx="70" cy="${y}" rx="9.5" ry="7" transform="rotate(-20 70 ${y})" fill="${c}" stroke="${P}" stroke-width="2"/><text x="108" y="122" font-size="18" font-weight="700" fill="${dark(c,.62)}" font-family="Fredoka,sans-serif">${NOTES[k].n}</text></svg>`;
 }
 function dots(){const d=$('dots');if(d)d.innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<S.find.n?'y':''}"></i>`).join('')}
+/* Find the note, in short sections. Each section is 10 finds and moves on by itself. */
+const SECS=[['Cat & Dog',[3,4]],['Cat, Dog & Elephant',[3,4,5]],['Frog & Giraffe',[6,7]],['Cat to Giraffe',[3,4,5,6,7]],['Ant & Bear',[8,9]],['High Cat',[3,9,10]],['Cat to high Cat',[3,4,5,6,7,8,9,10]],['Low friends',[0,1,2]],['Everyone!',[0,1,2,3,4,5,6,7,8,9,10]]];
+function chime(){[[1046.5,0],[1318.5,110],[1568,220]].forEach(([f,t])=>setTimeout(()=>tone(f,.6),t))}
+let secT=0;
+function secDone(){
+  const k=S.sec,nx=Math.min(k+1,SECS.length-1);S.secDone[k]=1;save();S.find.n=0;
+  win(k<SECS.length-1?`Section ${k+1} done! Next: ${SECS[nx][0]}`:'You found everyone!',3);$('more').textContent=k<SECS.length-1?'Next section':'Keep going';
+  clearTimeout(secT);secT=setTimeout(()=>{if(S.mode==='find'&&!$('win').hidden){$('win').hidden=true;S.sec=nx;save();view();nextFind()}},4000);
+}
 function nextFind(){
-  const f=S.find;let t;do{t=MID+Math.floor(Math.random()*S.lvl)}while(t===f.last&&S.lvl>1);f.t=f.last=t;f.wrong=0;
+  const f=S.find,pool=SECS[S.sec]?.[1]||SECS[0][1];let t;do{t=pool[Math.floor(Math.random()*pool.length)]}while(t===f.last&&pool.length>1);f.t=f.last=t;f.wrong=0;
   const N=NOTES[t];$('bigf').classList.remove('yay');$('bigf').innerHTML=face(t);
-  $('ask').innerHTML=`Find <span class="nm" style="background:${N.c}">${N.a}</span> · ${N.n}`;$('msg').textContent='';say('Can you find '+N.a+'? '+N.n+'.');glow();
+  $('ask').innerHTML=`Find <span class="nm" style="background:${N.c}">${N.a}</span> · ${N.n}`;$('msg').textContent='';glow();
 }
 async function listen(){
   const s=song(),me=++demo;view();
@@ -483,7 +492,7 @@ async function listen(){
 /* play along: notes slide to the line in time with the music */
 const SPEEDS=[[.5,'🐢 Slow'],[.75,'🐇 Medium'],[1,'🚀 Full speed']];
 const styleSw=()=>`<div class="sty">${[['step','Step by step'],['read','Read music'],['along','Play along']].map(([k,l])=>`<button data-sty="${k}" aria-pressed="${S.style===k}">${l}</button>`).join('')}</div>`;
-let A=null;window.LK={get A(){return A}};
+let A=null;window.LK={get A(){return A},get AC(){return AC},get S(){return S}};
 function sched(f,at,dur,vol,piano){
   try{const a=ac(),g=a.createGain(),t=Math.max(a.currentTime,at);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(M);
   (piano?[[1,'triangle',1],[2,'sine',.3],[3,'sine',.1]]:[[1,'sine',1]]).forEach(([m,ty,v])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+dur+.05);A&&A.nodes.push(o)})}catch(e){}
@@ -539,7 +548,7 @@ function finish(){
 }
 function win(t,n){
   $('wint').textContent=t;$('winst').innerHTML=stars(n);$('win').hidden=false;$('more').textContent=S.mode==='find'?'Keep going':'More songs';
-  say(['Hooray!','Amazing!','You did it!'][n-1]||'Hooray!');
+  if(S.mode!=='find')say(['Hooray!','Amazing!','You did it!'][n-1]||'Hooray!');
   ['#ff3b3b','#ff8a1f','#ffc800','#2ecc55','#1fa2ff','#6b5cff','#d94cff'].forEach((c,j)=>{for(let q=0;q<6;q++){const e=document.createElement('i');e.className='cf';e.style.background=c;e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3600)}});
   [3,5,7,10].forEach((k,j)=>setTimeout(()=>tone(NOTES[k].f,.9),j*140));
 }
@@ -556,10 +565,10 @@ $('view').addEventListener('click',e=>{
   if(e.target.closest('#tune')){S.tune=!S.tune;save();const t=$('tune');t.setAttribute('aria-pressed',S.tune);t.textContent=S.tune?'🎵 Music on':'🔇 Music off';return}
   if(e.target.closest('#start')){if(A&&A.run){view()}else startAlong();return}
   if(e.target.closest('#listen')){if(demo){demo=0;view()}else listen();return}
-  const l=e.target.closest('[data-l]');if(l){S.lvl=+l.dataset.l;save();S.find.n=0;view();nextFind()}
+  const l=e.target.closest('[data-sec]');if(l){S.sec=+l.dataset.sec;save();S.find.n=0;view();nextFind();l.scrollIntoView?.({inline:'center',block:'nearest'})}
 });
-$('again').onclick=()=>{$('win').hidden=true;if(S.mode==='songs'){S.idx=0;S.miss=0;view();if(S.style==='along')startAlong()}else{view();nextFind()}};
-$('more').onclick=()=>{$('win').hidden=true;if(S.mode==='songs'){S.song=null;view()}else{view();nextFind()}};
+$('again').onclick=()=>{clearTimeout(secT);$('win').hidden=true;if(S.mode==='songs'){S.idx=0;S.miss=0;view();if(S.style==='along')startAlong()}else{view();nextFind()}};
+$('more').onclick=()=>{clearTimeout(secT);$('win').hidden=true;if(S.mode==='songs'){S.song=null;view()}else{S.sec=Math.min(S.sec+(S.secDone[S.sec]?1:0),SECS.length-1);save();view();nextFind()}};
 const opts=['letters','animals','kstaff','voice','staff','mic','tap'];
 $('gear').onclick=()=>{opts.forEach(o=>$('o-'+o).checked=o==='mic'?!!mic:S.o[o]);$('o-sens').value=S.o.sens;$('reset').textContent='Reset stars';$('set').hidden=false};
 $('close').onclick=()=>{$('set').hidden=true;view()};
@@ -621,7 +630,8 @@ function stopMic(){if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null}micUI
 function loop(){
   if(!mic)return;requestAnimationFrame(loop);++mic.tick;
   if(!AC||!mic.an)return;
-  if(AC.state!=='running'){if($('hello').hidden)needTap('The sound switched off. Tap to start listening again.');return}
+  if(AC.state!=='running'){const now=performance.now();mic.off=mic.off||now;if(mic.tick%15===0)AC.resume().catch(()=>{});if(now-mic.off>8000&&$('hello').hidden){mic.nt=true;needTap('The sound switched off. Tap to start listening again.')}return}
+  mic.off=0;if(mic.nt){mic.nt=false;$('hello').hidden=true;$('go').textContent='Start listening'}
   mic.an.getFloatTimeDomainData(mic.buf);
   let pk=0;for(let q=0;q<mic.buf.length;q+=8)pk=Math.max(pk,Math.abs(mic.buf[q]));mic.peak=Math.max(mic.peak,pk);
   if(mic.peak===0&&performance.now()-mic.t0>2500){try{AC.close()}catch(x){}AC=null;mic.an=null;needTap('Almost ready! Tap once more so the iPad can hear the piano.');return}

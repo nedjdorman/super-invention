@@ -35,7 +35,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 .tot{display:flex;align-items:center;gap:6px;font-weight:700;font-size:20px;background:#0003;border-radius:999px;padding:6px 14px 6px 8px;min-height:44px}
 .gear{width:44px;height:44px;border-radius:50%;background:#0003;display:grid;place-items:center}
 #stage{position:relative;overflow:hidden;display:grid;place-items:center;padding:8px 16px}
-#view{width:100%;max-width:1100px;height:100%;display:grid;place-items:center}
+#view{position:absolute;inset:0;margin:0 auto;padding:inherit;box-sizing:border-box;width:100%;max-width:calc(1100px + 32px);display:grid;place-items:center;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 .f svg{width:100%;height:100%;display:block;overflow:visible}
 /* keyboard */
 #kb{position:relative;background:linear-gradient(var(--red),var(--red2));border-radius:28px 28px 0 0;padding:16px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));box-shadow:inset 0 6px 0 #ff6a5c,0 -6px 30px #0006;touch-action:none}
@@ -66,7 +66,7 @@ nav button[aria-pressed=true]{background:#fff;color:var(--dk)}
 /* songs */
 .songs{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
 .chips.cats{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cats button{flex:none}
-.list{width:100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;align-content:start;padding:6px 2px 12px}
+.list{width:100%;height:100%;min-height:0;grid-auto-rows:max-content;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;align-content:start;padding:6px 2px 12px}
 .card{background:#fff;color:var(--dk);border-radius:22px;padding:14px 16px;text-align:left;display:grid;gap:6px;box-shadow:0 6px 0 #0004;min-height:130px}
 .card:active{transform:translateY(3px);box-shadow:0 3px 0 #0004}
 .card .row{display:flex;gap:2px;height:34px;overflow:hidden}.card .row .f{width:34px;flex:none}
@@ -178,6 +178,7 @@ nav button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--
 .play:has(.sheet) .mid{min-height:0;height:100%;overflow:hidden;align-items:stretch}.play:has(.sheet) .mid>*{align-self:center}.play:has(.sheet) .mid>.sheet{align-self:stretch;height:auto}
 .sheet .bob{animation:hop .9s ease-in-out infinite}
 .sheet .pg{position:absolute;bottom:6px;right:14px;font-weight:700;font-size:15px;color:var(--soft)}
+.lv{justify-self:start;font-size:13px;font-weight:700;color:#fff;background:var(--lc);border-radius:99px;padding:1px 10px}
 /* play along */
 .sty{display:flex;gap:4px;background:#0001;padding:4px;border-radius:999px;margin-left:auto}
 .sty button{min-height:40px;padding:0 14px;border-radius:999px;font-weight:600;font-size:16px;background:none;color:var(--ink)}
@@ -267,7 +268,7 @@ const NOTES=[
 const MID=3,W=NOTES.length;
 const BLACK=[0,1,3,4,6,7,8].map(k=>({after:k,f:NOTES[k].f*Math.pow(2,1/12)}));
 const IDX={G3:0,A3:1,B3:2,C:3,D:4,E:5,F:6,G:7,A:8,B:9,C5:10};
-const CATS=[['all','All songs'],['warm','Warm ups'],['first','First songs'],['rhymes','Nursery rhymes'],['xmas','Christmas']];
+const CATS=[['all','All songs'],['warm','Warm ups'],['first','First songs'],['rhymes','Nursery rhymes'],['fun','Fun songs'],['xmas','Christmas']];
 /* Melodies from published scores: Wikipedia (Twinkle, Row, Hot Cross Buns, Baa Baa, London Bridge, Frere Jacques, Five Little Ducks,
    Itsy Bitsy, Wheels on the Bus, Rain Rain, Pop Goes the Weasel, Happy Birthday), noobnotes.net (Santa Claus, Up on the Housetop),
    keyloro.app (Jolly Old Saint Nicholas). Transposed to C; a lyric of ~ means the note continues the syllable before it. */
@@ -308,9 +309,25 @@ const SONGS=[...WARM,
  {id:'jingle',c:'xmas',t:'Jingle Bells',s:'E:Jin E:gle E:bells:2 E:jin E:gle E:bells:2 E:jin G:gle C:all:1.5 D:the:.5 E:way:4 F:oh F:what F:fun:1.5 F:it:.5 F:is E:to E:ride E:in:.5 E:a:.5 D:one D:horse E:o D:pen:2 G:sleigh:2'},
  {id:'jolly',c:'xmas',t:'Jolly Old Saint Nicholas',s:'E:Jol E:ly E:old E:Saint D:Ni D:cho D:las:2 C:lean C:your C:ear C:this E:way:4 A3:Don’t A3:you A3:tell A3:a G3:sin G3:gle C:soul:2 B3:what C:I’m D:go E:ing~to D:say:4 E:Christ E:mas E:Eve E:is D:com D:ing D:soon:2 C:now C:you C:dear C:old E:man:4 A3:Whis A3:per A3:what A3:you’ll G3:bring G3:to C:me:2 D:tell C:me D:if E:you C:can:4'},
  {id:'housetop',c:'xmas',t:'Up on the Housetop',s:'G:Up:.5 G:on:.5 A:the G:house:.5 E:top:.5 C:rein:.5 E:deer:.5 G:pause:2 A:Out:.5 A:jumps:.5 G:good E:old D:San:.5 G:ta:.5 G:Claus:2 G:Down:.5 G:through:.5 A:the:.5 G:chim:.5 E:ney:.5 D:with:.5 C:lots:.5 E:of:.5 G:toys:2 A:All:.5 A:for:.5 A:the G:lit:.5 G:tle:.5 E:ones D:Christ:.5 G:mas:.5 C:joys:2 F:Ho F:ho A:ho! G:Who:.5 G:would:.25 G:n’t:.25 E:go?:2 D:Ho F:ho F:ho! E:Who:.5 G:would:.25 G:n’t:.25 C:go?:.5 E:~:1.5 G:Up:.5 G:on:.5 A:the G:house:.5 E:top:.5 F:click G:click A:click!:2 G:Down:.5 G:through:.5 A:the G:chim:.5 E:ney:.5 E:with D:good G:Saint C:Nick!:2'},
+ /* More easy songs. Cat Says Hello, Elephant Stomp, Frog Hops and Busy Bees are Little Keys originals; the rest are traditional tunes, transposed to C. */
+ {id:'hello',c:'first',t:'Cat Says Hello',s:'C:Hel C:lo C:Cat:2 D:Hel D:lo D:Dog:2 C:Cat D:and C:Dog D:are C:friends:2'},
+ {id:'stomp',c:'first',t:'Elephant Stomp',s:'E:Stomp D:stomp C:stomp:2 E:Stomp D:stomp C:stomp:2 C:Big C:feet D:go D:boom E:boom:2 E:Stomp D:stomp C:stomp:2'},
+ {id:'frog',c:'first',t:'Frog Hops',s:'C:Hop E:hop G:hop:2 G:Hop E:hop C:hop:2 C:Frog E:hops G:up G:high C:hop:2'},
+ {id:'bees',c:'first',t:'Busy Bees',s:'D:Buzz E:buzz D:buzz:2 E:Buzz D:buzz E:buzz:2 C:Bus D:y E:bees D:fly C:home:2'},
+ {id:'mice',c:'first',t:'Three Blind Mice',s:'E:Three D:blind C:mice:2 E:Three D:blind C:mice:2 G:See F:how:.5 F:they:.5 E:run:2 G:See F:how:.5 F:they:.5 E:run:2'},
+ {id:'lune',c:'first',t:'Au Clair de la Lune',s:'C:Au C:clair C:de D:la E:lu:2 D:ne:2 C:mon E:a D:mi D:Pier C:rot:4 C:Prê C:te C:moi D:ta E:plu:2 D:me:2 C:pour E:é D:crire D:un C:mot:4 D:Ma D:chan D:delle D:est A3:mor:2 A3:te:2 D:je C:n’ai B3:plus A3:de G3:feu:4 C:Ou C:vre C:moi D:ta E:por:2 D:te:2 C:pour E:l’a D:mour D:de C:Dieu:4'},
+ {id:'lightly',c:'first',t:'Lightly Row',s:'G:Light E:ly E:row:2 F:light D:ly D:row:2 C:o’er D:the E:glass F:y G:waves G:we G:go:2 G:Smooth E:ly E:glide:2 F:smooth D:ly D:glide:2 C:on E:the G:si G:lent E:tide:4 D:Let D:the D:winds D:and D:wa E:ters F:be:2 E:min E:gled E:with E:our E:mel F:o G:dy:2 G:Sing E:and E:float:2 F:sing D:and D:float:2 C:in E:our G:lit G:tle C:boat:4'},
+ {id:'farmer',c:'rhymes',t:'The Farmer in the Dell',s:'G3:The C:far C:mer C:in C:the C:dell:2 D:the E:far E:mer E:in E:the E:dell:2 G:Hi G:ho A:the G:der E:ry C:o:2 D:the E:far E:mer D:in D:the C:dell:2'},
+ {id:'oldman',c:'rhymes',t:'This Old Man',s:'G:This E:old G:man:2 G:he E:played G:one:2 A:he G:played F:knick E:knack D:on E:my F:thumb:2 E:with:.5 F:a:.5 G:knick C:knack C:pad:.5 C:dy:.5 C:whack C:give:.5 D:a:.5 E:dog F:a G:bone:2 G:this D:old D:man F:came E:rol D:ling C:home:2'},
+ {id:'yankee',c:'fun',t:'Yankee Doodle',s:'C:Yan C:kee D:Doo E:dle C:went E:to D:town G3:a C:ri C:ding D:on E:a C:po:2 B3:ny:2 C:stuck C:a D:fea E:ther F:in E:his D:cap C:and B3:called G3:it A3:ma B3:ca C:ro:2 C:ni:2'},
+ {id:'saints',c:'fun',t:'When the Saints Go Marching In',s:'C:Oh E:when F:the G:saints:4 C:go E:mar F:ching G:in:4 C:oh E:when F:the G:saints E:go C:mar E:ching D:in:3 E:Oh E:Lord D:I C:want:2 C:to E:be G:in G:that F:num:2 F:ber E:when F:the G:saints E:go C:mar D:ching C:in:3'},
+ {id:'wish',c:'xmas',t:'We Wish You a Merry Christmas',s:'G3:We C:wish C:you:.5 D:a:.5 C:mer B3:ry A3:Christ A3:mas A3:we D:wish D:you:.5 E:a:.5 D:mer C:ry B3:Christ G3:mas G3:we E:wish E:you:.5 F:a:.5 E:mer D:ry C:Christ A3:mas G3:and:.5 G3:a:.5 A3:hap D:py B3:new C:year:2'},
+ {id:'deck',c:'xmas',t:'Deck the Halls',s:'G:Deck:1.5 F:the:.5 E:halls D:with C:boughs D:of E:hol C:ly D:fa:.5 E:la:.5 F:la:.5 D:la:.5 E:la:1.5 D:la:.5 C:la B3:la C:la:2 G:’Tis:1.5 F:the:.5 E:sea D:son C:to D:be E:jol C:ly D:fa:.5 E:la:.5 F:la:.5 D:la:.5 E:la:1.5 D:la:.5 C:la B3:la C:la:2'},
  {id:'santa',c:'xmas',t:'Santa Claus Is Coming to Town',s:'G::.5 E::.5 F::.5 G G G::.5 A::.5 B::.5 C5 C5:2 E::.5 F::.5 G G:2 G::.5 A::.5 G::.5 F F:2 E:San:.5 G:ta:.5 C:Claus E:is D:com:.5 F:ing:.5 B3:to C:town:3 G::.5 E::.5 F::.5 G G G::.5 A::.5 B::.5 C5 C5:2 E::.5 F::.5 G G:2 G::.5 A::.5 G::.5 F F:2 E:San:.5 G:ta:.5 C:Claus E:is D:com:.5 F:ing:.5 B3:to C:town:3'}
 ].map(s=>({...s,n:s.s.split(' ').map(t=>{const[k,l,d]=t.split(':');const i=IDX[k];if(i===undefined)throw new Error(s.id+' '+t);return{k:i,l:l==='~'?(s.c==='warm'?NOTES[i].a:'·'):(l||NOTES[i].a),d:+d||1}})}));
-SONGS.forEach(s=>{s.u=new Set(s.n.map(x=>NOTES[x.k].n)).size;s.lo=s.n.some(x=>x.k<MID)});
+SONGS.forEach(s=>{s.u=new Set(s.n.map(x=>NOTES[x.k].n)).size;s.lo=s.n.some(x=>x.k<MID);const sc=s.u*3+s.n.length/10+(s.lo?3:0)+(s.n.some(x=>x.d<.5)?2:0);s.sc=sc;s.lv=sc<=16.5?0:sc<=23?1:2});
+SONGS.sort((a,b)=>(a.c==='warm')-(b.c==='warm')?(b.c==='warm')-(a.c==='warm'):a.c==='warm'?0:a.sc-b.sc);
+const LV=[['Easy','#2f8c4e'],['Medium','#f2711a'],['Harder','#d6336c']];
 const same=(i,j)=>NOTES[i].n===NOTES[j].n;
 
 const dark=(h,m=.55)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*m).toString(16).padStart(2,'0')).join('');
@@ -413,7 +430,7 @@ function view(){
   stopAlong();const v=$('view');
   if(S.mode==='play'){v.innerHTML=`<div class="free"><h2 id="lastn">Play any white key to meet a friend!</h2><p>Cat, Dog, Elephant, Frog, Giraffe, Ant, Bear… then Cat again. The red dot is middle C.</p><p class="msg" id="msg"></p></div>`}
   else if(S.mode==='songs'&&S.song==null){
-    v.innerHTML=`<div class="songs"><div class="chips cats">${CATS.map(([c,l])=>`<button data-c="${c}" aria-pressed="${(S.cat||'all')===c}">${l}</button>`).join('')}</div><div class="list">${SONGS.filter(s=>(S.cat||'all')==='all'||s.c===S.cat).map(s=>`<button class="card" data-s="${s.id}"><div class="row">${s.n.slice(0,6).map(x=>`<span class="f">${face(x.k)}</span>`).join('')}</div><h3>${s.t}</h3><small>${s.c==='warm'?(POS[s.pos]||'Find the keys')+' · '+s.n.length+' notes':`${s.u} note friends · ${s.n.length} notes${s.lo?' · low keys too':''}`}</small><div class="st">${stars(S.best[s.id]||0)}</div></button>`).join('')}</div></div>`;
+    v.innerHTML=`<div class="songs"><div class="chips cats">${CATS.map(([c,l])=>`<button data-c="${c}" aria-pressed="${(S.cat||'all')===c}">${l}</button>`).join('')}</div><div class="list">${SONGS.filter(s=>(S.cat||'all')==='all'||s.c===S.cat).map(s=>`<button class="card" data-s="${s.id}"><div class="row">${s.n.slice(0,6).map(x=>`<span class="f">${face(x.k)}</span>`).join('')}</div><h3>${s.t}</h3>${s.c==='warm'?'':`<b class="lv" style="--lc:${LV[s.lv][1]}">${LV[s.lv][0]}</b>`}<small>${s.c==='warm'?(POS[s.pos]||'Find the keys')+' · '+s.n.length+' notes':`${s.u} note friends · ${s.n.length} notes${s.lo?' · low keys too':''}`}</small><div class="st">${stars(S.best[s.id]||0)}</div></button>`).join('')}</div></div>`;
   }
   else if(S.mode==='songs'&&S.style==='along'){
     const s=song();
@@ -492,7 +509,7 @@ async function listen(){
 /* play along: notes slide to the line in time with the music */
 const SPEEDS=[[.5,'🐢 Slow'],[.75,'🐇 Medium'],[1,'🚀 Full speed']];
 const styleSw=()=>`<div class="sty">${[['step','Step by step'],['read','Read music'],['along','Play along']].map(([k,l])=>`<button data-sty="${k}" aria-pressed="${S.style===k}">${l}</button>`).join('')}</div>`;
-let A=null;window.LK={get A(){return A},get AC(){return AC},get S(){return S}};
+let A=null;window.LK={get A(){return A},get AC(){return AC},get S(){return S},get SONGS(){return SONGS}};
 function sched(f,at,dur,vol,piano){
   try{const a=ac(),g=a.createGain(),t=Math.max(a.currentTime,at);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(M);
   (piano?[[1,'triangle',1],[2,'sine',.3],[3,'sine',.1]]:[[1,'sine',1]]).forEach(([m,ty,v])=>{const o=a.createOscillator(),og=a.createGain();o.type=ty;o.frequency.value=f*m;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+dur+.05);A&&A.nodes.push(o)})}catch(e){}
